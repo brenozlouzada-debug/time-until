@@ -368,6 +368,8 @@
   .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
   .swatch.add { background: rgba(255, 255, 255, .06); border-style: dashed; align-items: center; text-shadow: none; }
   .swatch.pale { color: #1d1b2e; text-shadow: none; }
+  .swatch-group { grid-column: 1 / -1; margin: 6px 0 -2px; font-size: .78rem; font-weight: 700; color: rgba(244, 244, 248, .7); }
+  .swatch-group:first-child { margin-top: 0; }
   .field-head { display: flex; align-items: center; gap: 8px; }
   .field-head > span { flex: 1; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(244, 244, 248, .6); }
   .field-head small { font-size: .8rem; color: rgba(244, 244, 248, .6); }
@@ -709,8 +711,6 @@
     christmas: {
       label: 'Christmas', emoji: '🎄', done: 'Merry Christmas!',
       bg: CHRISTMAS_BG,
-      // Optional: put a photo here and it replaces the drawn background (left out of the repo).
-      photo: 'assets/christmas-bg.webp',
       colors: ['#ffffff', '#ffd447', '#3ddc84', '#ffe3e3', '#c0c0c0'],
       fx: () => [Snow(), Stars(0.5), Drift({ emojis: ['❄️'], dir: 1, density: 0.25 })],
       music: [
@@ -739,6 +739,35 @@
     },
   };
 
+  /* ---------- Background photos (from Wikimedia Commons; credits in README.md) ---------- */
+  // shade: a see-through layer over the photo so the countdown stays easy to read.
+  const veil = (rgb, top, bottom) => `linear-gradient(180deg, rgba(${rgb}, ${top}) 0%, rgba(${rgb}, ${bottom}) 100%)`;
+  const PHOTOS = {
+    classic: { label: 'Night sky', theme: 'default', shade: veil('8, 10, 35', 0.2, 0.5) },
+    newyear: { label: 'Fireworks', theme: 'newyear', shade: veil('4, 5, 18', 0.25, 0.6) },
+    valentine: { label: 'Roses', theme: 'valentine', shade: veil('90, 5, 35', 0.35, 0.6) },
+    stpatrick: { label: 'Clover', theme: 'stpatrick', shade: veil('4, 40, 20', 0.45, 0.65) },
+    easter: { label: 'Spring', theme: 'easter', light: true, shade: veil('255, 255, 255', 0.5, 0.7) },
+    canada: { label: 'Canada', theme: 'canada', shade: veil('90, 0, 10', 0.3, 0.55) },
+    july4: { label: 'Stars & fireworks', theme: 'july4', shade: veil('3, 10, 40', 0.3, 0.6) },
+    halloween: { label: 'Pumpkins', theme: 'halloween', shade: veil('25, 5, 30', 0.35, 0.65) },
+    thanksgiving: { label: 'Autumn', theme: 'thanksgiving', shade: veil('55, 22, 5', 0.5, 0.65) },
+    christmas: { label: 'Christmas', theme: 'christmas', shade: 'radial-gradient(ellipse at 50% 45%, rgba(60, 0, 8, .2) 0%, rgba(45, 0, 6, .6) 100%)' },
+    birthday: { label: 'Party', theme: 'birthday', shade: veil('50, 15, 80', 0.55, 0.7) },
+    // Extra photos for the custom theme
+    beach: { label: 'Beach', tint: '#0b5d7a', shade: veil('0, 20, 35', 0.25, 0.55) },
+    mountains: { label: 'Mountains', tint: '#1d3b52', shade: veil('5, 15, 30', 0.25, 0.55) },
+    space: { label: 'Space', tint: '#0b0820', shade: veil('3, 2, 12', 0.2, 0.5) },
+    city: { label: 'City lights', tint: '#0d1530', shade: veil('3, 5, 20', 0.25, 0.55) },
+    aurora: { label: 'Northern lights', tint: '#061a24', shade: veil('2, 10, 18', 0.2, 0.5) },
+    blossoms: { label: 'Blossoms', tint: '#a8467a', shade: veil('60, 10, 40', 0.3, 0.55) },
+  };
+  for (const [key, p] of Object.entries(PHOTOS)) {
+    p.file = `photos/${key}.webp`;
+    p.thumb = `photos/small/${key}.webp`;
+    if (p.theme) THEMES[p.theme].photo = p;
+  }
+
   /* ---------- Choices for the custom theme ---------- */
   const FONTS = {
     clean: { label: 'Clean', css: 'var(--sans)', weight: 800 },
@@ -765,6 +794,10 @@
     gold: { label: 'Black & gold', tint: '#2a2008', css: 'radial-gradient(120% 90% at 50% -10%, #8a6a1c 0%, #2a2008 50%, #0d0a02 100%)' },
     pastel: { label: 'Pastel', tint: '#e2efff', light: true, css: THEMES.easter.bg },
   };
+  // Every photo can be a custom background too; the drawn background shows while it loads.
+  for (const [key, p] of Object.entries(PHOTOS)) {
+    BACKGROUNDS['photo-' + key] = { label: p.label, photo: p, light: !!p.light, tint: p.tint, css: p.theme ? THEMES[p.theme].bg : BACKGROUNDS.galaxy.css };
+  }
   const EFFECTS = {
     none: { label: 'None', make: () => [] },
     stars: { label: '✨ Stars', make: () => [Stars()] },
@@ -1213,6 +1246,7 @@
   const bgLayers = [$('#bgA'), $('#bgB')];
   let bgIdx = 0, bgTimer = 0, currentTheme = null, lastDone = null;
   const shown = { bg: null, fx: null, music: null }; // what's on screen now, so only changes get redone
+  const photoState = new Map(); // photo file -> 'loading' | 'ready' | 'failed'
 
   function setBackground(css) {
     const cur = bgLayers[bgIdx], next = bgLayers[1 - bgIdx];
@@ -1375,7 +1409,7 @@
       r.source === 'manual' ? 'Picked by you. Click to change.' :
       'No holiday on this date. Click to pick a theme.';
     const root = document.documentElement;
-    let bg = t.bg, tint = TINTS[r.key] || TINTS.default, fxKey = r.key, list = t.music;
+    let bg = t.photo ? withPhoto(t.photo, t.bg) : t.bg, tint = TINTS[r.key] || TINTS.default, fxKey = r.key, list = t.music;
     if (r.key === 'custom') {
       const c = state.custom, look = customLook(), font = FONTS[c.font];
       bg = look.css; tint = look.tint; t.light = look.light;
@@ -1404,7 +1438,25 @@
     if (c.bg === 'photo' && customPhoto) return { css: photoBg(customPhoto), tint: '#111111', light: false };
     if (c.bg === 'color') return { css: colorBg(c.color), tint: c.color, light: isLight(c.color) };
     const b = BACKGROUNDS[c.bg] || BACKGROUNDS.galaxy;
-    return { css: b.css, tint: b.tint, light: !!b.light };
+    return {
+      css: b.photo ? withPhoto(b.photo, b.css) : b.css,
+      tint: b.tint || (b.photo && TINTS[b.photo.theme]) || '#111111',
+      light: !!b.light,
+    };
+  }
+
+  // Photos load in the background; until one is ready (or if it can't load) the drawn background shows.
+  function withPhoto(p, fallback) {
+    const s = photoState.get(p.file);
+    if (s === 'ready') return `${p.shade}, url("${p.file}") center / cover no-repeat, ${fallback}`;
+    if (!s) {
+      photoState.set(p.file, 'loading');
+      const img = new Image();
+      img.onload = () => { photoState.set(p.file, 'ready'); applyTheme(); };
+      img.onerror = () => photoState.set(p.file, 'failed');
+      img.src = p.file;
+    }
+    return fallback;
   }
   // The same list comes back until the picks change, so the music isn't restarted for nothing.
   let songsMemo = { key: null, list: [] };
@@ -1534,22 +1586,27 @@
     b.style.fontWeight = f.weight;
     el.fontChips.append(b);
   }
-  for (const [k, b] of Object.entries(BACKGROUNDS)) {
+  const groupName = (text) => make('p', { className: 'swatch-group', textContent: text });
+  const bgTile = (k, b) => {
     const s = make('button', { type: 'button', className: 'swatch' }, [make('span', { textContent: b.label })]);
     s.dataset.bg = k;
-    s.style.backgroundImage = b.css;
-    s.classList.toggle('pale', !!b.light);
-    el.bgSwatches.append(s);
-  }
+    // Photo tiles use a small copy of the photo, so opening the editor stays quick.
+    s.style.backgroundImage = b.photo ? `linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .55) 100%), url("${b.photo.thumb}")` : b.css;
+    s.classList.toggle('pale', !!b.light && !b.photo);
+    return s;
+  };
+  const bgEntries = Object.entries(BACKGROUNDS);
+  el.bgSwatches.append(groupName('Colors'), ...bgEntries.filter(([, b]) => !b.photo).map(([k, b]) => bgTile(k, b)));
   const colorInput = make('input', { type: 'color', value: '#7668ff' });
   const colorTile = make('label', { className: 'swatch' }, [colorInput, make('span', { textContent: '🎨 Any color' })]);
   colorTile.dataset.bg = 'color';
+  el.bgSwatches.append(colorTile, groupName('Photos'), ...bgEntries.filter(([, b]) => b.photo).map(([k, b]) => bgTile(k, b)));
   const photoTile = make('button', { type: 'button', className: 'swatch', hidden: true }, [make('span', { textContent: 'Your photo' })]);
   photoTile.dataset.bg = 'photo';
   const photoInput = make('input', { type: 'file', accept: 'image/*' });
   const addPhotoText = make('span', { textContent: '📷 Add a photo' });
   const addPhotoTile = make('label', { className: 'swatch add' }, [photoInput, addPhotoText]);
-  el.bgSwatches.append(colorTile, photoTile, addPhotoTile);
+  el.bgSwatches.append(groupName('Your own photo'), photoTile, addPhotoTile);
   for (const [k, f] of Object.entries(EFFECTS)) {
     const b = make('button', { type: 'button', className: 'chip', textContent: f.label });
     b.dataset.fx = k;
@@ -1741,16 +1798,6 @@
   /* =========================================================
      Start
      ========================================================= */
-  // Optional photo backgrounds: used only when the file exists, otherwise the drawn one stays.
-  for (const t of Object.values(THEMES)) {
-    if (!t.photo) continue;
-    const img = new Image();
-    img.onload = () => {
-      t.bg = `radial-gradient(ellipse at 50% 45%, rgba(60, 0, 8, .08) 0%, rgba(45, 0, 6, .55) 100%), url("${t.photo}") center / cover no-repeat, ${t.bg}`;
-      applyTheme();
-    };
-    img.src = t.photo;
-  }
   resize();
   window.addEventListener('resize', resize);
   syncText();
