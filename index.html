@@ -155,7 +155,7 @@
     background: var(--card-bg); border: 1px solid var(--card-border);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     font-size: .9rem; font-weight: 600; letter-spacing: .02em;
-    cursor: pointer; transition: transform .2s ease, background-color .8s, border-color .8s;
+    cursor: pointer; transition: transform .2s ease, background-color .8s, border-color .8s, opacity .5s;
   }
   [data-theme="canada"] .badge { color: #d80621; }
   .badge:hover { transform: translateY(-1px); }
@@ -469,6 +469,35 @@
   .chip.locked:hover { background: rgba(255, 255, 255, .06); }
   .shake { animation: quake .35s ease-in-out 2; }
 
+  /* ---------- Full screen (button in the top left, or press F) ---------- */
+  .fullbtn {
+    position: fixed; z-index: 4; top: max(16px, env(safe-area-inset-top)); left: 16px;
+    width: 50px; height: 50px; display: grid; place-items: center; padding: 0; cursor: pointer;
+    border-radius: 50%; color: #fff;
+    background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .22);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background-color .2s, opacity .5s, transform .15s;
+  }
+  .fullbtn:hover { background: rgba(0, 0, 0, .5); transform: scale(1.06); }
+  .fullbtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .fullbtn svg { width: 20px; height: 20px; }
+  .fullbtn .i-shrink, body.full .fullbtn .i-expand { display: none; }
+  body.full .fullbtn .i-shrink { display: block; }
+  [data-tone="light"] .fullbtn { color: var(--text); background: rgba(255, 255, 255, .7); border-color: var(--card-border); }
+  [data-tone="light"] .fullbtn:focus-visible { outline-color: var(--accent); }
+  /* In full screen the buttons fade away while you watch. Move the mouse or tap to bring them back. */
+  .dock, .music { transition: opacity .5s; }
+  body.full.idle .dock, body.full.idle .music, body.full.idle .fullbtn, body.full.idle .badge, body.full.idle .rename { opacity: 0; pointer-events: none; }
+  body.full.idle, body.full.idle * { cursor: none !important; }
+  /* Bigger on big screens, like a TV */
+  body.full .stage { zoom: var(--z, 1); min-height: calc(100vh / var(--z, 1)); min-height: calc(100dvh / var(--z, 1)); }
+  @media (min-width: 1300px) and (min-height: 800px) { body.full { --z: 1.2; } }
+  @media (min-width: 1700px) and (min-height: 1000px) { body.full { --z: 1.45; } }
+  @media (min-width: 2300px) and (min-height: 1300px) { body.full { --z: 1.8; } }
+  /* The dial is wide and tall, so in full screen it shrinks to fit the screen's height (it's 0.56 times as tall as it is wide) */
+  body.full .face.dial { width: min(100%, 720px, max(300px, calc((100vh / var(--z, 1) - 400px) * 1.79))); }
+  @supports (height: 100dvh) { body.full .face.dial { width: min(100%, 720px, max(300px, calc((100dvh / var(--z, 1) - 400px) * 1.79))); } }
+
   /* ---------- Music player ---------- */
   .music {
     position: fixed; z-index: 4;
@@ -640,6 +669,11 @@
       <button class="btn primary" id="againBtn" type="button">Same time next year</button>
     </section>
   </main>
+
+  <button class="fullbtn" id="fullBtn" type="button" aria-label="Full screen" title="Full screen (F)">
+    <svg class="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
+    <svg class="i-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>
+  </button>
 
   <div class="dock">
     <button class="btn" id="gameBtn" type="button" title="Play a game while you wait">
@@ -2229,7 +2263,7 @@
     customBox: $('#customBox'), fontChips: $('#fontChips'), bgSwatches: $('#bgSwatches'), fxChips: $('#fxChips'),
     songChips: $('#songChips'), songCount: $('#songCount'), songsAll: $('#songsAll'), songsNone: $('#songsNone'),
     favicon: $('#favicon'), themeColor: $('#themeColor'), toast: $('#toast'), clockChips: $('#clockChips'),
-    gameBtn: $('#gameBtn'), big: $('#bigcount'), sfxChips: $('#sfxChips'),
+    gameBtn: $('#gameBtn'), big: $('#bigcount'), sfxChips: $('#sfxChips'), fullBtn: $('#fullBtn'),
     fSecret: $('#fSecret'), secretTry: $('#secretTry'), secretMsg: $('#secretMsg'), secretChips: $('#secretChips'), secretCount: $('#secretCount'),
   };
   // Browser toolbar color for each theme (Safari tints its bars with this).
@@ -2896,6 +2930,80 @@
     syncEditorExtras();
     sfx.play('pop');
   });
+  /* ---------- Full screen (press F) ---------- */
+  // Uses the browser's real full screen where it can. iPhones don't allow that for web pages,
+  // so there it just hides the buttons (the home-screen app already has no browser bars).
+  const fullscreen = (() => {
+    const root = document.documentElement;
+    const real = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+    let simple = false, idleTimer = 0, lock = null; // simple: just the buttons hidden, without the browser's full screen
+    const isOn = () => !!current() || simple;
+    const quiet = (r) => { if (r && r.catch) r.catch(() => {}); };
+
+    // Keep the screen from turning off while the countdown is in full screen
+    function stayAwake(on) {
+      if (on && !lock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        lock = 'asking';
+        navigator.wakeLock.request('screen').then((l) => {
+          lock = l;
+          l.addEventListener('release', () => { if (lock === l) lock = null; });
+          if (!isOn()) stayAwake(false);
+        }).catch(() => { lock = null; });
+      } else if (!on && lock && lock !== 'asking') {
+        quiet(lock.release());
+        lock = null;
+      }
+    }
+    // Show the buttons, then fade them away after 3 seconds of nothing happening
+    function wakeUp() {
+      document.body.classList.remove('idle');
+      clearTimeout(idleTimer);
+      if (!isOn()) return;
+      idleTimer = setTimeout(() => {
+        if (el.dlg.open || game.isOpen || document.activeElement === el.title) wakeUp();
+        else document.body.classList.add('idle');
+      }, 3000);
+    }
+    function sync() {
+      if (current()) simple = false; // the real full screen took over
+      const on = isOn();
+      document.body.classList.toggle('full', on);
+      el.fullBtn.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+      el.fullBtn.title = on ? 'Leave full screen (F)' : 'Full screen (F)';
+      stayAwake(on);
+      wakeUp();
+    }
+    function goSimple(iphone) {
+      simple = true;
+      sync();
+      toast(iphone && !standalone ? '⛶ For real full screen on iPhone, tap Share, then Add to Home Screen'
+                                  : '⛶ Full screen! Tap anywhere to see the buttons again.', 4500);
+    }
+    function toggle() {
+      if (current()) { quiet((document.exitFullscreen || document.webkitExitFullscreen).call(document)); return; }
+      if (simple) { simple = false; sync(); return; }
+      if (!real) { goSimple(true); return; }
+      let answered = false;
+      const no = () => { if (!answered && !current()) { answered = true; goSimple(false); } }; // hide the buttons instead
+      try {
+        const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' });
+        if (r && r.then) r.then(() => { answered = true; }, no);
+      } catch { no(); }
+      setTimeout(no, 2000); // some browsers never answer
+    }
+
+    for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, sync);
+    for (const ev of ['pointermove', 'pointerdown', 'keydown']) document.addEventListener(ev, () => { if (isOn()) wakeUp(); }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (isOn()) stayAwake(true); }); // the screen lock ends when you switch away
+    document.addEventListener('keydown', (e) => { // Esc leaves, like it does in the browser's full screen
+      if (e.key === 'Escape' && simple && !el.dlg.open && !game.isOpen) { simple = false; sync(); }
+    });
+    el.fullBtn.addEventListener('click', toggle);
+    return { toggle };
+  })();
+
   function openGame() {
     game.open();
     render('edit'); // fills in the countdown at the top of the game
@@ -3232,7 +3340,7 @@
     commit();
   });
   el.clock.addEventListener('click', cycleClock);
-  // Shortcuts: E edits, C changes the clock style, G opens the game. Letters can also spell secret words.
+  // Shortcuts: E edits, C changes the clock style, G opens the game, F is full screen. Letters can also spell secret words.
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || el.dlg.open || game.isOpen) return;
     if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
@@ -3241,6 +3349,7 @@
     if (key === 'e') { e.preventDefault(); openEditor(); }
     else if (key === 'c') { e.preventDefault(); if (!el.clock.hidden) cycleClock(); }
     else if (key === 'g') { e.preventDefault(); openGame(); }
+    else if (key === 'f') { e.preventDefault(); fullscreen.toggle(); }
   });
 
   /* =========================================================

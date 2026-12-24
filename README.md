@@ -31,6 +31,7 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
 - **Make your own theme:** pick **✨ Custom** and choose a font, a background (a preset, any color, one of 17 photos or your own photo), effects like snow or confetti, and as many songs as you want from the whole song list.
 - **Name-based themes:** if the date isn't a holiday, the name can still pick a theme, so "Sam's birthday" gets confetti and balloons.
 - **Celebration at zero:** a holiday greeting plus confetti and fireworks, then a button to count down to next year's.
+- **⛶ Full screen:** fill the whole screen with the countdown. The buttons fade away while you watch, and on a big screen or TV everything gets bigger.
 - **Remembers your countdown:** it's saved in your browser.
 
 ## Using it
@@ -39,6 +40,7 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
 - Click **Change event** (or press **E**) to set the date and time, pick a theme or clock style, or use a quick pick.
 - Tap the clock (or press **C**) to switch to the next clock style.
 - Tap **🎮 Play** (or press **G**) to play Catch the treats.
+- Tap the **⛶** button in the top-left corner (or press **F**) for full screen. Move the mouse or tap to bring the buttons back, and press the button again (or **Esc**) to leave. On iPhone, add the app to your home screen to get rid of Safari's bars.
 - Try secret words in the 🤫 box in **Change event**. On a computer, you can also just type them anywhere on the page.
 - For your own look, choose **✨ Make your own** in the quick picks (or **✨ Custom** under Theme). Everything changes live; press **Done** to keep it or **Cancel** to undo.
 - Use the music player in the top-right corner to pause or skip songs. Each theme has its own songs, and pausing stays paused until you press play again.
