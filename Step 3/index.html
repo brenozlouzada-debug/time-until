@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Until</title>
+<meta name="description" content="A countdown to any event, with holiday themes.">
+<meta name="theme-color" id="themeColor" content="#1d1f4d">
+<!-- Home-screen app (Safari "Add to Home Screen", Android "Install app") -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Time Until">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" id="favicon" href="icons/favicon-64.png">
+<style>
+  :root {
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --text: #f3f4ff;
+    --muted: rgba(243, 244, 255, .7);
+    --accent: #9aa6ff;
+    --on-accent: #0d0f2a;
+    --card-bg: rgba(255, 255, 255, .07);
+    --card-border: rgba(255, 255, 255, .14);
+    --num-color: #fff;
+    --num-glow: 0 0 28px rgba(154, 166, 255, .35);
+    --lbl: var(--muted);
+    --stripe: none;
+    --stripe-h: 0px;
+    --title-font: var(--sans);
+    --title-weight: 800;
+    --title-shadow: 0 4px 30px rgba(0, 0, 0, .35);
+  }
+
+  /* ---------- Theme palettes ---------- */
+  [data-theme="newyear"] {
+    --accent: #f5c542; --on-accent: #1a1300;
+    --muted: rgba(255, 240, 200, .78);
+    --card-bg: rgba(5, 6, 18, .55); --card-border: rgba(245, 197, 66, .45);
+    --num-glow: none;
+    --title-font: "Didot", "Bodoni 72", "Bodoni MT", Georgia, serif; --title-weight: 700;
+  }
+  [data-theme="valentine"] {
+    --accent: #fff; --on-accent: #a3124a;
+    --muted: rgba(255, 240, 245, .88);
+    --card-bg: rgba(255, 255, 255, .16); --card-border: rgba(255, 255, 255, .45);
+    --num-glow: 0 4px 24px rgba(120, 0, 40, .35);
+    --title-font: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; --title-weight: 700;
+  }
+  [data-theme="stpatrick"] {
+    --accent: #ffd447; --on-accent: #2b2000;
+    --muted: rgba(235, 255, 240, .82);
+    --card-bg: rgba(0, 45, 22, .35); --card-border: rgba(255, 212, 71, .5);
+    --num-color: #ffe17a; --num-glow: 0 0 22px rgba(255, 212, 71, .35);
+    --title-font: Georgia, "Times New Roman", serif;
+  }
+  [data-theme="easter"] {
+    --text: #4b3a63; --muted: rgba(75, 58, 99, .72);
+    --accent: #a35fd0; --on-accent: #fff;
+    --card-bg: rgba(255, 255, 255, .65); --card-border: rgba(163, 95, 208, .25);
+    --num-color: #7b3fb0; --num-glow: none;
+    --stripe: repeating-linear-gradient(90deg, #ffb3d9 0 16px, #b3e0ff 16px 32px, #fff1a8 32px 48px); --stripe-h: 8px;
+    --title-font: "Avenir Next Rounded", "Arial Rounded MT Bold", ui-rounded, var(--sans);
+    --title-shadow: none;
+  }
+  [data-theme="canada"] {
+    --accent: #fff; --on-accent: #d80621;
+    --muted: rgba(255, 235, 235, .92);
+    --card-bg: rgba(255, 255, 255, .95); --card-border: #fff;
+    --num-color: #d80621; --num-glow: none; --lbl: rgba(216, 6, 33, .75);
+  }
+  [data-theme="july4"] {
+    --accent: #ff4d5e; --on-accent: #fff;
+    --card-bg: rgba(255, 255, 255, .08); --card-border: rgba(255, 255, 255, .22);
+    --num-glow: 0 0 24px rgba(91, 140, 255, .5);
+    --stripe: repeating-linear-gradient(90deg, #e63946 0 14px, #fff 14px 28px); --stripe-h: 7px;
+  }
+  [data-theme="halloween"] {
+    --accent: #ff8a1f; --on-accent: #1b0800;
+    --muted: rgba(255, 220, 190, .78);
+    --card-bg: rgba(18, 5, 24, .62); --card-border: rgba(255, 138, 31, .45);
+    --num-color: #ffb347; --num-glow: 0 0 18px rgba(255, 117, 24, .75), 0 0 2px #ff7518;
+    --title-font: "Chalkduster", "Luminari", fantasy; --title-weight: 400;
+    --title-shadow: 0 0 24px rgba(255, 117, 24, .55);
+  }
+  [data-theme="thanksgiving"] {
+    --accent: #fff2d1; --on-accent: #5e2a10;
+    --muted: rgba(255, 242, 209, .88);
+    --card-bg: rgba(70, 28, 8, .35); --card-border: rgba(255, 242, 209, .4);
+    --num-color: #fff2d1; --num-glow: 0 4px 18px rgba(60, 20, 0, .4);
+    --title-font: Georgia, "Times New Roman", serif;
+  }
+  [data-theme="christmas"] {
+    --accent: #fff; --on-accent: #b3001b;
+    --muted: rgba(255, 240, 240, .92);
+    --card-bg: rgba(110, 0, 14, .4); --card-border: rgba(255, 255, 255, .32);
+    --num-glow: 0 2px 22px rgba(80, 0, 10, .55);
+    --stripe: repeating-linear-gradient(-45deg, #e5383b 0 10px, #fff 10px 20px); --stripe-h: 9px;
+    --title-font: Georgia, "Times New Roman", serif; --title-weight: 700;
+    --title-shadow: 0 3px 24px rgba(70, 0, 8, .65);
+  }
+  [data-theme="birthday"] {
+    --accent: #fff; --on-accent: #b04cf0;
+    --muted: rgba(255, 255, 255, .88);
+    --card-bg: rgba(255, 255, 255, .16); --card-border: rgba(255, 255, 255, .4);
+    --stripe: repeating-linear-gradient(90deg, #ffd35c 0 10px, #5cf0ff 10px 20px, #ff5ca8 20px 30px, #7dff8a 30px 40px); --stripe-h: 7px;
+    --title-font: "Avenir Next Rounded", "Arial Rounded MT Bold", ui-rounded, var(--sans);
+  }
+  /* Custom: the font and background come from the person's picks */
+  [data-theme="custom"] {
+    --title-font: var(--custom-font, var(--sans)); --title-weight: var(--custom-weight, 800);
+    --accent: #fff; --on-accent: #1d1b2e;
+    --muted: rgba(255, 255, 255, .86);
+    --card-bg: rgba(0, 0, 0, .28); --card-border: rgba(255, 255, 255, .24);
+    --num-glow: 0 2px 20px rgba(0, 0, 0, .35);
+    --title-shadow: 0 3px 24px rgba(0, 0, 0, .5);
+  }
+  [data-theme="custom"][data-tone="light"] {
+    --text: #1d1b2e; --muted: rgba(29, 27, 46, .72);
+    --accent: #6a5cff; --on-accent: #fff;
+    --card-bg: rgba(255, 255, 255, .55); --card-border: rgba(29, 27, 46, .12);
+    --num-color: #1d1b2e; --num-glow: none; --title-shadow: none;
+  }
+
+  /* ---------- Layout ---------- */
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: #05060f; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans);
+    color: var(--text);
+    transition: color .8s ease;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+
+  .bg { position: fixed; inset: 0; z-index: 0; opacity: 0; }
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+  .stage {
+    position: relative; z-index: 3;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(40px, calc(env(safe-area-inset-top) + 16px)) 18px 120px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: .9rem; font-weight: 600; letter-spacing: .02em;
+    cursor: pointer; transition: transform .2s ease, background-color .8s, border-color .8s;
+  }
+  [data-theme="canada"] .badge { color: #d80621; }
+  .badge:hover { transform: translateY(-1px); }
+  .badge-emoji { font-size: 1.1rem; line-height: 1; }
+
+  .title-wrap { position: relative; max-width: calc(100% - 4.5rem); margin: 22px 0 6px; }
+  #title {
+    margin: 0;
+    font-family: var(--title-font);
+    font-weight: var(--title-weight);
+    font-size: clamp(2.3rem, 7.5vw, 4.8rem);
+    line-height: 1.18;
+    letter-spacing: -.01em;
+    text-shadow: var(--title-shadow);
+    overflow-wrap: anywhere;
+    padding: .08em .35em;
+    border-radius: 14px;
+    outline: none;
+    cursor: text;
+    transition: background-color .2s, box-shadow .2s;
+  }
+  #title:hover { background: rgba(255, 255, 255, .07); }
+  #title:focus { background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 2px var(--accent); }
+  .rename {
+    position: absolute; top: 50%; right: -2.6rem; transform: translateY(-50%);
+    width: 2.2rem; height: 2.2rem; display: grid; place-items: center;
+    border: none; border-radius: 50%; background: transparent; cursor: pointer;
+    opacity: 0; transition: opacity .2s, background-color .2s;
+  }
+  .rename svg { width: 1.1rem; height: 1.1rem; }
+  .title-wrap:hover .rename, .rename:focus-visible { opacity: .85; }
+  .rename:hover { background: rgba(255, 255, 255, .12); }
+  @media (hover: none) { .rename { opacity: .6; } }
+
+  .when { margin: 0 0 clamp(24px, 5vh, 44px); color: var(--muted); font-size: clamp(1rem, 2.3vw, 1.2rem); }
+
+  .clock {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 2vw, 18px);
+    width: min(840px, 100%);
+  }
+  .unit {
+    position: relative; overflow: hidden;
+    padding: clamp(16px, 3.2vw, 30px) 4px clamp(12px, 2.2vw, 20px);
+    border-radius: clamp(14px, 2.5vw, 24px);
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .22);
+    transition: background-color .8s, border-color .8s;
+  }
+  .unit::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0;
+    height: var(--stripe-h); background: var(--stripe);
+  }
+  .num {
+    display: block;
+    font-size: clamp(2.3rem, 9.5vw, 6.2rem);
+    font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+    color: var(--num-color); text-shadow: var(--num-glow);
+  }
+  .num.long { font-size: clamp(1.7rem, 7vw, 4.6rem); }
+  [data-theme="newyear"] .num {
+    background: linear-gradient(180deg, #fff7da 0%, #f5c542 55%, #b8860b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 16px rgba(245, 197, 66, .35));
+  }
+  .lbl {
+    display: block; margin-top: .7em;
+    font-size: clamp(.66rem, 1.6vw, .88rem); font-weight: 600;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--lbl);
+  }
+  .num.tick { animation: tick .45s cubic-bezier(.2, .9, .3, 1.25); }
+  @keyframes tick { from { transform: translateY(-12%) scale(1.04); opacity: .35; } to { transform: none; opacity: 1; } }
+  body.final .unit.sec { animation: pulse 1s ease-in-out infinite; border-color: var(--accent); }
+  @keyframes pulse { 50% { transform: scale(1.07); box-shadow: 0 0 0 3px var(--accent), 0 12px 40px rgba(0, 0, 0, .22); } }
+
+  .done { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .done-emoji { font-size: clamp(4rem, 14vw, 8rem); line-height: 1; animation: bounce 1.8s ease-in-out infinite; }
+  .done-msg {
+    margin: 0; font-family: var(--title-font); font-weight: var(--title-weight);
+    font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: 1.05; text-shadow: var(--title-shadow);
+    animation: pop .9s cubic-bezier(.2, .9, .3, 1.3) both;
+  }
+  @keyframes bounce { 50% { transform: translateY(-10%) rotate(-4deg); } }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(0, 0, 0, .35); color: #fff; font-weight: 600;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform .15s ease, background-color .2s;
+  }
+  .btn:hover { transform: translateY(-1px); background: rgba(0, 0, 0, .5); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .btn.primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .done .btn { margin-top: 14px; }
+  kbd {
+    font: 600 .75rem var(--sans); padding: 2px 6px; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, .35); opacity: .8;
+  }
+  .fab { position: fixed; z-index: 4; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  .fab:hover { transform: translateX(-50%) translateY(-1px); }
+  @media (hover: none) { .fab kbd { display: none; } }
+
+  /* ---------- Music player ---------- */
+  .music {
+    position: fixed; z-index: 4;
+    top: max(16px, env(safe-area-inset-top)); right: 16px;
+    display: flex; align-items: center; gap: 6px; padding: 6px;
+    border-radius: 999px; color: #fff;
+    background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .22);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .music-btn {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border: none; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, .14); transition: background-color .2s;
+  }
+  .music-btn:hover { background: rgba(255, 255, 255, .26); }
+  .music-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .music-btn svg { width: 15px; height: 15px; }
+  .music .i-pause, .music.playing .i-play { display: none; }
+  .music.playing .i-pause { display: block; }
+  .music.waiting #musicToggle { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { box-shadow: 0 0 0 7px rgba(255, 255, 255, .22); } }
+  .music-info { display: flex; align-items: center; gap: 8px; padding: 0 4px; max-width: 240px; font-size: .85rem; font-weight: 600; }
+  .music-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+  .eq i { width: 3px; height: 30%; border-radius: 1px; background: currentColor; }
+  .music.playing .eq i { animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; }
+  .eq i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+  @media (max-width: 480px) { .music-info { display: none; } }
+  /* Light backgrounds: a white glass player with dark text */
+  [data-tone="light"] .music { color: var(--text); background: rgba(255, 255, 255, .7); border-color: var(--card-border); }
+  [data-tone="light"] .music-btn { background: color-mix(in srgb, var(--accent) 14%, transparent); color: inherit; }
+  [data-tone="light"] .music-btn:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  [data-tone="light"] .music-btn:focus-visible { outline-color: var(--accent); }
+
+  /* ---------- Editor dialog ---------- */
+  dialog {
+    width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+    padding: 0; border: none; background: transparent; color: #f4f4f8;
+    overflow: auto; overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, .3); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+  .panel {
+    display: grid; gap: 16px; padding: 22px;
+    background: rgba(16, 16, 26, .94); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+  .panel header { display: flex; align-items: center; justify-content: space-between; }
+  .panel h2 { margin: 0; font-size: 1.15rem; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255, 255, 255, .08); font-size: 1rem;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, .16); }
+  .field { display: grid; gap: 6px; text-align: left; }
+  .field > span { font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(244, 244, 248, .6); }
+  .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+    color: inherit; font: inherit; font-size: 1rem;
+  }
+  select option { background: #1a1a26; }
+  input:focus, select:focus, .chip:focus-visible, .btn:focus-visible, .badge:focus-visible, .icon-btn:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; font-size: .88rem;
+    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+  }
+  .chip:hover { background: rgba(255, 255, 255, .13); }
+  .chip.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent); }
+  .hint { margin: -4px 0 0; font-size: .85rem; line-height: 1.45; color: rgba(244, 244, 248, .62); text-align: left; }
+  .chip[aria-pressed="true"] { border-color: #fff; background: rgba(255, 255, 255, .2); }
+  .chip[aria-pressed="true"]::before { content: "✓ "; }
+  .chip.make { border-style: dashed; }
+
+  /* Custom theme picks */
+  .custom {
+    display: grid; gap: 16px; padding: 16px; border-radius: 16px;
+    background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1);
+  }
+  .custom .chip { font-size: .92rem; }
+  .font-chip { font-size: 1.05rem !important; padding: 8px 14px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; }
+  .swatch {
+    position: relative; overflow: hidden; aspect-ratio: 4 / 3; padding: 0 4px 5px;
+    display: flex; align-items: flex-end; justify-content: center;
+    border-radius: 12px; border: 2px solid rgba(255, 255, 255, .12); cursor: pointer;
+    background: #2a2a3a center / cover no-repeat;
+    font-size: .7rem; font-weight: 700; line-height: 1.1; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+  }
+  .swatch:hover { border-color: rgba(255, 255, 255, .45); }
+  .swatch.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+  .swatch.on::after {
+    content: "✓"; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: #fff; color: #1d1b2e; font-size: .7rem; text-shadow: none;
+  }
+  .swatch:focus-visible, .swatch:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+  .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .swatch.add { background: rgba(255, 255, 255, .06); border-style: dashed; align-items: center; text-shadow: none; }
+  .swatch.pale { color: #1d1b2e; text-shadow: none; }
+  .field-head { display: flex; align-items: center; gap: 8px; }
+  .field-head > span { flex: 1; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(244, 244, 248, .6); }
+  .field-head small { font-size: .8rem; color: rgba(244, 244, 248, .6); }
+  .mini {
+    padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: .78rem; font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06);
+  }
+  .mini:hover { background: rgba(255, 255, 255, .13); }
+  .song-groups { display: grid; gap: 10px; }
+  .song-group-name { margin: 0 0 6px; font-size: .82rem; font-weight: 700; color: rgba(244, 244, 248, .75); }
+  .song-groups .chip { font-size: .85rem; padding: 6px 11px; }
+  .panel footer { display: flex; justify-content: flex-end; gap: 10px; }
+  .panel footer .btn { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); }
+  .panel footer .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  @media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; }
+    .unit { padding-left: 2px; padding-right: 2px; }
+    .lbl { letter-spacing: .1em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .num.tick, body.final .unit.sec, .done-emoji, .done-msg, .music.playing .eq i { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" id="bgA"></div>
+  <div class="bg" id="bgB"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <button class="badge" id="badge" type="button">
+      <span class="badge-emoji" id="badgeEmoji">⏳</span><span id="badgeText">Classic theme</span>
+    </button>
+
+    <div class="title-wrap">
+      <h1 id="title" spellcheck="false"></h1>
+      <button class="rename" id="renameBtn" type="button" aria-label="Rename event" title="Rename">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+    </div>
+    <p class="when" id="when"></p>
+
+    <section class="clock" id="clock" role="timer" aria-label="Time remaining">
+      <div class="unit"><span class="num" id="d">00</span><span class="lbl" id="dl">Days</span></div>
+      <div class="unit"><span class="num" id="h">00</span><span class="lbl" id="hl">Hours</span></div>
+      <div class="unit"><span class="num" id="m">00</span><span class="lbl" id="ml">Minutes</span></div>
+      <div class="unit sec"><span class="num" id="s">00</span><span class="lbl" id="sl">Seconds</span></div>
+    </section>
+
+    <section class="done" id="done" role="status" hidden>
+      <div class="done-emoji" id="doneEmoji">🎉</div>
+      <p class="done-msg" id="doneMsg">It's time!</p>
+      <button class="btn primary" id="againBtn" type="button">Same time next year</button>
+    </section>
+  </main>
+
+  <button class="btn fab" id="editBtn" type="button">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+    Change event <kbd>E</kbd>
+  </button>
+
+  <div class="music" id="music" hidden>
+    <button class="music-btn" id="musicToggle" type="button" aria-label="Play music">
+      <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+    </button>
+    <div class="music-info">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="music-title" id="musicTitle" aria-live="polite"></span>
+    </div>
+    <button class="music-btn" id="musicNext" type="button" aria-label="Next song">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5.2v13.6a1 1 0 0 0 1.55.83L15 13.3V18a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v4.7L5.55 4.37A1 1 0 0 0 4 5.2Z"/></svg>
+    </button>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form method="dialog" class="panel">
+      <header>
+        <h2 id="editorTitle">Edit countdown</h2>
+        <button class="icon-btn" value="cancel" aria-label="Close without saving">✕</button>
+      </header>
+
+      <label class="field">
+        <span>Event name</span>
+        <input id="fName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Christmas, Mia's birthday, Vacation">
+      </label>
+
+      <div class="row">
+        <label class="field"><span>Date</span><input id="fDate" type="date"></label>
+        <label class="field"><span>Time</span><input id="fTime" type="time"></label>
+      </div>
+
+      <label class="field">
+        <span>Theme</span>
+        <select id="fTheme"></select>
+      </label>
+
+      <section class="custom" id="customBox" aria-label="Your custom theme" hidden>
+        <div class="field">
+          <span>Font</span>
+          <div class="chips" id="fontChips"></div>
+        </div>
+        <div class="field">
+          <span>Background</span>
+          <div class="swatches" id="bgSwatches"></div>
+        </div>
+        <div class="field">
+          <span>Effects</span>
+          <div class="chips" id="fxChips"></div>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <span id="songsLabel">Songs</span>
+            <small id="songCount" aria-live="polite"></small>
+            <button type="button" class="mini" id="songsAll">All</button>
+            <button type="button" class="mini" id="songsNone">None</button>
+          </div>
+          <div class="song-groups" id="songChips" role="group" aria-labelledby="songsLabel"></div>
+        </div>
+      </section>
+
+      <p class="hint" id="hint">Set the date to a holiday (Jan 1, Feb 14, Oct 31, Dec 25…) and the theme switches on its own. Names like “Birthday” get a theme too.</p>
+
+      <div class="field">
+        <span>Quick picks</span>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <footer>
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn primary" value="done">Done</button>
+      </footer>
+    </form>
+  </dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const KEY = 'cowntdown:v1';
+  const pad = (n) => String(n).padStart(2, '0');
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.35 : 1;
+
+  /* =========================================================
+     Holidays
+     ========================================================= */
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+  }
+  // n-th given weekday (0 = Sun) of a month (0 = Jan)
+  function nthWeekday(y, month, weekday, n) {
+    const first = new Date(y, month, 1).getDay();
+    return new Date(y, month, 1 + ((weekday - first + 7) % 7) + (n - 1) * 7);
+  }
+  const sameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+  const HOLIDAYS = [
+    { theme: 'newyear',      name: "New Year's",        chip: "🎆 New Year's",        on: (y) => new Date(y, 0, 1) },
+    { theme: 'valentine',    name: "Valentine's Day",   chip: "💘 Valentine's",       on: (y) => new Date(y, 1, 14) },
+    { theme: 'stpatrick',    name: "St. Patrick's Day", chip: "☘️ St. Patrick's",     on: (y) => new Date(y, 2, 17) },
+    { theme: 'easter',       name: 'Easter',            chip: '🐣 Easter',            on: easter },
+    { theme: 'canada',       name: 'Canada Day',        chip: '🍁 Canada Day',        on: (y) => new Date(y, 6, 1) },
+    { theme: 'july4',        name: '4th of July',       chip: '🎇 4th of July',       on: (y) => new Date(y, 6, 4) },
+    { theme: 'thanksgiving', name: 'Thanksgiving',      chip: '🦃 Thanksgiving (CA)', on: (y) => nthWeekday(y, 9, 1, 2) },
+    { theme: 'halloween',    name: 'Halloween',         chip: '🎃 Halloween',         on: (y) => new Date(y, 9, 31) },
+    { theme: 'thanksgiving', name: 'Thanksgiving',      chip: '🦃 Thanksgiving (US)', on: (y) => nthWeekday(y, 10, 4, 4) },
+    { theme: 'christmas',    name: 'Christmas Eve',                                   on: (y) => new Date(y, 11, 24) },
+    { theme: 'christmas',    name: 'Christmas',         chip: '🎄 Christmas',         on: (y) => new Date(y, 11, 25) },
+    { theme: 'newyear',      name: "New Year's Eve",                                  on: (y) => new Date(y, 11, 31) },
+  ];
+  const holidayOn = (date) => HOLIDAYS.find((h) => sameDay(h.on(date.getFullYear()), date)) || null;
+
+  function nextOccurrence(h, from = new Date()) {
+    let y = from.getFullYear(), d = h.on(y);
+    while (d <= from) d = h.on(++y);
+    return d;
+  }
+  // Same holiday (or same calendar day) next year, keeping the time of day.
+  function sameTimeNextYear(t) {
+    const h = holidayOn(t), now = new Date();
+    let y = t.getFullYear(), d;
+    do {
+      y++;
+      const base = h ? h.on(y) : new Date(y, t.getMonth(), t.getDate());
+      d = new Date(base.getFullYear(), base.getMonth(), base.getDate(), t.getHours(), t.getMinutes());
+    } while (d <= now);
+    return d;
+  }
+
+  // If the date isn't a holiday, the name can still pick a theme.
+  const NAME_HINTS = [
+    [/new\s*year|\bnye\b/i, 'newyear'],
+    [/valentine/i, 'valentine'],
+    [/patrick|paddy/i, 'stpatrick'],
+    [/easter/i, 'easter'],
+    [/canada/i, 'canada'],
+    [/4th of july|fourth of july|independence/i, 'july4'],
+    [/hallowe+n|spooky/i, 'halloween'],
+    [/thanksgiving/i, 'thanksgiving'],
+    [/christmas|xmas|navidad|no[eë]l/i, 'christmas'],
+    [/birthday|b-?day/i, 'birthday'],
+  ];
+
+  /* =========================================================
+     Themes
+     ========================================================= */
+  // Christmas background drawn in code: hanging baubles, soft bokeh lights, deep red glow.
+  const BAUBLES_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+    <defs>
+      <radialGradient id="s" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e4e4ec"/><stop offset="1" stop-color="#5e5e6e"/></radialGradient>
+      <radialGradient id="g" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7cf"/><stop offset=".3" stop-color="#f4c34f"/><stop offset="1" stop-color="#7a4d00"/></radialGradient>
+      <radialGradient id="r" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffc2c2"/><stop offset=".3" stop-color="#e3172f"/><stop offset="1" stop-color="#4d000c"/></radialGradient>
+    </defs>
+    <path d="M70 0v58M190 0v108M320 0v40M450 0v88M575 0v52" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>
+    <g fill="#d8b04a"><rect x="63" y="58" width="14" height="9" rx="2"/><rect x="183" y="108" width="14" height="9" rx="2"/><rect x="312" y="40" width="16" height="10" rx="2"/><rect x="443" y="88" width="14" height="9" rx="2"/><rect x="568" y="52" width="14" height="9" rx="2"/></g>
+    <circle cx="70" cy="89" r="24" fill="url(#s)"/><circle cx="190" cy="135" r="20" fill="url(#g)"/><circle cx="320" cy="76" r="28" fill="url(#r)"/><circle cx="450" cy="117" r="22" fill="url(#s)"/><circle cx="575" cy="77" r="18" fill="url(#g)"/>
+    <g fill="#fff" opacity=".55"><ellipse cx="62" cy="80" rx="6" ry="4"/><ellipse cx="183" cy="127" rx="5" ry="3.4"/><ellipse cx="310" cy="65" rx="7" ry="4.6"/><ellipse cx="443" cy="109" rx="5.5" ry="3.6"/><ellipse cx="569" cy="70" rx="4.5" ry="3"/></g>
+  </svg>`;
+  const CHRISTMAS_BG = [
+    `url("data:image/svg+xml,${encodeURIComponent(BAUBLES_SVG)}") top center / 640px 200px repeat-x`,
+    ...[[8, 26, 7], [18, 72, 4], [30, 44, 3], [72, 34, 5], [88, 62, 8], [62, 86, 4], [40, 92, 6], [95, 22, 3], [52, 14, 3], [10, 90, 5]]
+      .map(([x, y, s]) => `radial-gradient(circle at ${x}% ${y}%, rgba(255, 215, 215, .15) 0, rgba(255, 215, 215, .15) ${s * 0.6}vmin, rgba(255, 215, 215, 0) ${s}vmin)`),
+    'radial-gradient(ellipse at 50% 42%, #d81b34 0%, #a3000f 48%, #4f0007 100%)',
+  ].join(', ');
+
+  // Songs by Kevin MacLeod (incompetech.com, CC BY 4.0) and the U.S. Marine Band (public domain). Credits are in README.md.
+  const USMB = 'U.S. Marine Band';
+  const song = (folder, file, title, artist = 'Kevin MacLeod') => ({ src: `${folder}/${file}.m4a`, title, artist });
+
+  const THEMES = {
+    default: {
+      label: 'Classic', emoji: '⏳', done: "It's time!",
+      bg: 'radial-gradient(120% 90% at 50% -10%, #4a4fb0 0%, #1d1f4d 45%, #0a0a1a 100%)',
+      colors: ['#9aa6ff', '#ffffff', '#ff9ad5', '#7dfcff', '#ffe38a'],
+      fx: () => [Stars(0.8)],
+      music: [
+        song('classic', 'gymnopedie-no-1', 'Gymnopédie No. 1'),
+        song('classic', 'wallpaper', 'Wallpaper'),
+      ],
+    },
+    newyear: {
+      label: "New Year's", emoji: '🎆', done: 'Happy New Year!',
+      bg: 'radial-gradient(120% 90% at 50% -10%, #2b3a8c 0%, #0f1438 50%, #04050f 100%)',
+      colors: ['#ffd76a', '#fff3c4', '#ffffff', '#f5c542', '#ff9de2', '#9fe7ff'],
+      fx: (t) => [Stars(), Fireworks({ colors: t.colors, rate: 0.75 })],
+      music: [
+        song('newyear', 'auld-lang-syne', 'Auld Lang Syne', USMB),
+        song('newyear', 'who-likes-to-party', 'Who Likes to Party'),
+        song('newyear', 'celebration', 'Celebration'),
+      ],
+    },
+    valentine: {
+      label: "Valentine's Day", emoji: '💘', done: "Happy Valentine's Day!",
+      bg: 'linear-gradient(160deg, #ffb3c6 0%, #ff5d8f 45%, #a3124a 100%)',
+      colors: ['#ffffff', '#ffd1dc', '#ff4d6d', '#c9184a', '#ff8fab'],
+      fx: () => [Drift({ emojis: ['❤️', '💕', '💖', '💗', '💘'], dir: -1, spin: false })],
+      music: [
+        song('valentine', 'there-is-romance', 'There Is Romance'),
+        song('valentine', 'canon-in-d-for-two-harps', 'Canon in D for Two Harps'),
+      ],
+    },
+    stpatrick: {
+      label: "St. Patrick's Day", emoji: '☘️', done: "Happy St. Patrick's Day!",
+      bg: 'linear-gradient(160deg, #3fd68a 0%, #149455 45%, #083d24 100%)',
+      colors: ['#ffd447', '#ffffff', '#7dff9e', '#1fa463', '#ffe98a'],
+      fx: () => [Drift({ emojis: ['☘️', '🍀'], dir: 1 })],
+      music: [
+        song('stpatrick', 'galway', 'Galway'),
+        song('stpatrick', 'fiddles-mcginty', 'Fiddles McGinty'),
+        song('stpatrick', 'club-seamus', 'Club Seamus'),
+      ],
+    },
+    easter: {
+      label: 'Easter', emoji: '🐣', done: 'Happy Easter!', light: true,
+      bg: 'linear-gradient(160deg, #ffe0ef 0%, #e2efff 50%, #fff5c7 100%)',
+      colors: ['#ff8cc6', '#7cc7ff', '#ffd84d', '#7fe08a', '#c79bff'],
+      fx: () => [Drift({ emojis: ['🌷', '🌼', '🥚', '🐣', '🐰'], dir: -1, density: 0.8, spin: false })],
+      music: [
+        song('easter', 'morning', 'Morning'),
+        song('easter', 'sunshine', 'Sunshine'),
+      ],
+    },
+    canada: {
+      label: 'Canada Day', emoji: '🍁', done: 'Happy Canada Day!',
+      bg: 'linear-gradient(160deg, #ff5252 0%, #d80621 50%, #7d0011 100%)',
+      colors: ['#ffffff', '#ffe0e0', '#ffb3b3', '#ffffff'],
+      fx: (t) => [Drift({ emojis: ['🍁'], dir: 1 }), Fireworks({ colors: t.colors, rate: 0.35 })],
+      music: [
+        song('canada', 'maple-leaf-rag', 'Maple Leaf Rag'),
+        song('canada', 'beachfront-celebration', 'Beachfront Celebration'),
+      ],
+    },
+    july4: {
+      label: '4th of July', emoji: '🎇', done: 'Happy 4th of July!',
+      bg: 'radial-gradient(120% 90% at 50% -10%, #2350c4 0%, #0e2768 50%, #050c24 100%)',
+      colors: ['#ff4d5e', '#ffffff', '#5b8cff', '#a9c5ff'],
+      fx: (t) => [Stars(), Fireworks({ colors: t.colors, rate: 0.8 })],
+      music: [
+        song('july4', 'stars-and-stripes-forever', 'The Stars and Stripes Forever', USMB),
+        song('july4', 'americana', 'Americana'),
+      ],
+    },
+    halloween: {
+      label: 'Halloween', emoji: '🎃', done: 'Happy Halloween!',
+      bg: 'radial-gradient(circle at 82% 15%, #fff6d8 0 3.2%, rgba(255, 240, 200, .28) 3.6%, rgba(255, 240, 200, 0) 11%),' +
+          'radial-gradient(130% 80% at 50% 115%, #ff7a1a 0%, #8a2d5c 28%, #2b0d3d 58%, #0b0410 100%)',
+      colors: ['#ff8a1f', '#ffb347', '#9b5de5', '#7cff6b', '#ffffff'],
+      fx: () => [Stars(0.4), Bats(), Drift({ emojis: ['👻', '🎃'], dir: -1, density: 0.3, spin: false })],
+      music: [
+        song('halloween', 'danse-macabre', 'Danse Macabre'),
+        song('halloween', 'hall-of-the-mountain-king', 'Hall of the Mountain King'),
+        song('halloween', 'graveyard-shift', 'Graveyard Shift'),
+      ],
+    },
+    thanksgiving: {
+      label: 'Thanksgiving', emoji: '🦃', done: 'Happy Thanksgiving!',
+      bg: 'linear-gradient(160deg, #f8c77e 0%, #d8742a 45%, #5e2a10 100%)',
+      colors: ['#fff2d1', '#ffb347', '#d8742a', '#8c3b12', '#ffd88a'],
+      fx: () => [Drift({ emojis: ['🍂', '🍁', '🍃'], dir: 1 })],
+      music: [
+        song('thanksgiving', 'autumn-day', 'Autumn Day'),
+        song('thanksgiving', 'porch-swing-days', 'Porch Swing Days'),
+      ],
+    },
+    christmas: {
+      label: 'Christmas', emoji: '🎄', done: 'Merry Christmas!',
+      bg: CHRISTMAS_BG,
+      // Optional: put a photo here and it replaces the drawn background (left out of the repo).
+      photo: 'assets/christmas-bg.webp',
+      colors: ['#ffffff', '#ffd447', '#3ddc84', '#ffe3e3', '#c0c0c0'],
+      fx: () => [Snow(), Stars(0.5), Drift({ emojis: ['❄️'], dir: 1, density: 0.25 })],
+      music: [
+        { src: 'assets/music/tunetank-christmas-jazz-christmas-holiday-347485.mp3', title: 'Christmas Jazz', artist: 'Tunetank' },
+        { src: 'assets/music/nastelbom-christmas-christmas-holiday-643248.mp3', title: 'Christmas Holiday', artist: 'Nastelbom' },
+        { src: 'assets/music/bfcmusic-christmas-party-time-249613.mp3', title: 'Christmas Party Time', artist: 'BFCMusic' },
+        { src: 'assets/music/gr0za-christmas-christmas-music-639246.mp3', title: 'Christmas Music', artist: 'Gr0za' },
+      ],
+    },
+    birthday: {
+      label: 'Birthday', emoji: '🎂', done: 'Happy Birthday!',
+      bg: 'linear-gradient(140deg, #6a5cff 0%, #c25cff 40%, #ff5ca8 72%, #ffb35c 100%)',
+      colors: ['#ffd35c', '#5cf0ff', '#ff5ca8', '#7dff8a', '#ffffff', '#6a5cff'],
+      fx: (t) => [Confetti({ colors: t.colors, ambient: 1 }), Drift({ emojis: ['🎈'], dir: -1, density: 0.5, spin: false })],
+      music: [
+        song('birthday', 'monkeys-spinning-monkeys', 'Monkeys Spinning Monkeys'),
+        song('birthday', 'carefree', 'Carefree'),
+        song('birthday', 'fluffing-a-duck', 'Fluffing a Duck'),
+      ],
+    },
+    // Made by the person: font, background, effects and songs come from state.custom (see customLook()).
+    custom: {
+      label: 'Custom', emoji: '✨', done: "It's time!",
+      bg: '', colors: ['#ffd35c', '#5cf0ff', '#ff5ca8', '#7dff8a', '#ffffff', '#9aa6ff'],
+      fx: () => [],
+    },
+  };
+
+  /* ---------- Choices for the custom theme ---------- */
+  const FONTS = {
+    clean: { label: 'Clean', css: 'var(--sans)', weight: 800 },
+    rounded: { label: 'Rounded', css: '"Avenir Next Rounded", "Arial Rounded MT Bold", ui-rounded, var(--sans)', weight: 700 },
+    fancy: { label: 'Fancy', css: '"Didot", "Bodoni 72", "Bodoni MT", Georgia, serif', weight: 700 },
+    script: { label: 'Script', css: '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive', weight: 700 },
+    hand: { label: 'Handwriting', css: '"Bradley Hand", "Noteworthy", "Segoe Print", cursive', weight: 700 },
+    marker: { label: 'Marker', css: '"Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive', weight: 700 },
+    chalk: { label: 'Spooky', css: '"Chalkduster", "Luminari", fantasy', weight: 400 },
+    typewriter: { label: 'Typewriter', css: '"American Typewriter", "Courier New", monospace', weight: 700 },
+    poster: { label: 'Poster', css: '"Futura", "Century Gothic", "Trebuchet MS", sans-serif', weight: 800 },
+    classy: { label: 'Classy', css: '"Copperplate", "Copperplate Gothic Bold", Palatino, serif', weight: 700 },
+  };
+  const BACKGROUNDS = {
+    midnight: { label: 'Midnight', tint: '#1d1f4d', css: THEMES.default.bg },
+    galaxy: { label: 'Galaxy', tint: '#120a33', css: 'radial-gradient(ellipse at 25% 20%, rgba(150, 70, 255, .7) 0%, rgba(150, 70, 255, 0) 50%), radial-gradient(ellipse at 80% 75%, rgba(40, 130, 255, .6) 0%, rgba(40, 130, 255, 0) 55%), linear-gradient(160deg, #150833 0%, #0b0520 55%, #02010a 100%)' },
+    sunset: { label: 'Sunset', tint: '#ff5e62', css: 'linear-gradient(170deg, #ffb25c 0%, #ff5e62 45%, #6a1b5f 100%)' },
+    ocean: { label: 'Ocean', tint: '#1a7bd6', css: 'linear-gradient(170deg, #4fd1ff 0%, #1a7bd6 45%, #0a2a66 100%)' },
+    forest: { label: 'Forest', tint: '#2f9a5b', css: 'linear-gradient(170deg, #7bdc8a 0%, #2f9a5b 45%, #0d3b2a 100%)' },
+    candy: { label: 'Candy', tint: '#c77dff', css: 'linear-gradient(140deg, #ff9ad5 0%, #c77dff 50%, #7b6cff 100%)' },
+    fire: { label: 'Fire', tint: '#a3121d', css: 'radial-gradient(130% 90% at 50% 110%, #ffd447 0%, #ff6a1a 32%, #a3121d 68%, #2a0508 100%)' },
+    aurora: { label: 'Aurora', tint: '#071a2b', css: 'radial-gradient(ellipse at 20% 0%, rgba(80, 255, 180, .55) 0%, rgba(80, 255, 180, 0) 55%), radial-gradient(ellipse at 85% 10%, rgba(130, 90, 255, .6) 0%, rgba(130, 90, 255, 0) 55%), linear-gradient(180deg, #0a2236 0%, #04101c 100%)' },
+    rainbow: { label: 'Rainbow', tint: '#3fa7ff', css: 'linear-gradient(135deg, #ff5f6d 0%, #ffb347 25%, #3ccf7e 50%, #3fa7ff 75%, #a66bff 100%)' },
+    gold: { label: 'Black & gold', tint: '#2a2008', css: 'radial-gradient(120% 90% at 50% -10%, #8a6a1c 0%, #2a2008 50%, #0d0a02 100%)' },
+    pastel: { label: 'Pastel', tint: '#e2efff', light: true, css: THEMES.easter.bg },
+  };
+  const EFFECTS = {
+    none: { label: 'None', make: () => [] },
+    stars: { label: '✨ Stars', make: () => [Stars()] },
+    snow: { label: '❄️ Snow', make: () => [Snow()] },
+    hearts: { label: '💖 Hearts', make: () => [Drift({ emojis: ['❤️', '💕', '💖', '💗'], dir: -1, spin: false })] },
+    confetti: { label: '🎊 Confetti', make: (t) => [Confetti({ colors: t.colors, ambient: 1 })] },
+    fireworks: { label: '🎆 Fireworks', make: (t) => [Fireworks({ colors: t.colors, rate: 0.7 })] },
+    balloons: { label: '🎈 Balloons', make: () => [Drift({ emojis: ['🎈'], dir: -1, density: 0.5, spin: false })] },
+    leaves: { label: '🍂 Leaves', make: () => [Drift({ emojis: ['🍂', '🍁', '🍃'], dir: 1 })] },
+    bats: { label: '🦇 Bats', make: () => [Bats()] },
+  };
+  // Every song in the app, grouped by the theme it came with. A song's id is its file path.
+  const LIBRARY = Object.entries(THEMES)
+    .filter(([, t]) => t.music && t.music.length)
+    .map(([key, t]) => ({ key, name: `${t.emoji} ${t.label}`, songs: t.music }));
+  const SONG_BY_ID = new Map(LIBRARY.flatMap((g) => g.songs.map((s) => [s.src, s])));
+  const DEFAULT_SONGS = THEMES.default.music.map((s) => s.src);
+
+  // Mix a #rrggbb color toward white (amount > 0) or black (amount < 0).
+  function shade(hex, amount) {
+    const n = parseInt(hex.slice(1), 16), to = amount > 0 ? 255 : 0, k = Math.abs(amount);
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * k));
+    return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+  }
+  function isLight(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45;
+  }
+  const colorBg = (hex) => `radial-gradient(120% 90% at 50% -10%, ${shade(hex, 0.35)} 0%, ${hex} 45%, ${shade(hex, -0.55)} 100%)`;
+  const photoBg = (data) => `linear-gradient(180deg, rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, .45) 100%), url("${data}") center / cover no-repeat, #111`;
+
+  /* =========================================================
+     Effects engine (canvas)
+     ========================================================= */
+  const canvas = $('#fx');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  let layers = []; // { sys, k (fade 0..1), dir (+1 in / -1 out / 0), ambient }
+
+  const spriteCache = new Map();
+  const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  function sprite(e, size) {
+    const key = e + size;
+    let c = spriteCache.get(key);
+    if (c) return c;
+    const px = Math.ceil(size * 1.4 * DPR);
+    c = document.createElement('canvas');
+    c.width = c.height = px;
+    const x = c.getContext('2d');
+    x.font = `${Math.round(size * DPR)}px ${EMOJI_FONT}`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(e, px / 2, px / 2 + size * DPR * 0.06);
+    spriteCache.set(key, c);
+    return c;
+  }
+  function drawSprite(e, s) {
+    const d = s * 1.4;
+    ctx.drawImage(sprite(e, s), -d / 2, -d / 2, d, d);
+  }
+
+  function resize() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    spriteCache.clear();
+    for (const L of layers) L.sys.resize && L.sys.resize();
+  }
+
+  function setAmbient(systems) {
+    for (const L of layers) if (L.ambient) L.dir = -1;
+    for (const sys of systems) layers.push({ sys, k: 0, dir: 1, ambient: true });
+  }
+  const addBurst = (sys) => layers.push({ sys, k: 1, dir: 0, ambient: false });
+
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    ctx.clearRect(0, 0, W, H);
+    for (const L of layers) {
+      if (L.dir) L.k = Math.min(1, Math.max(0, L.k + L.dir * dt * 1.4));
+      L.sys.update(dt);
+      L.sys.draw(L.k);
+    }
+    layers = layers.filter((L) => !(L.dir === -1 && L.k === 0) && !L.sys.dead);
+    requestAnimationFrame(frame);
+  }
+
+  const areaCount = (per, max, density = 1) => Math.round(Math.min(max, (W * H) / per) * density * MOTION);
+
+  // Twinkling stars
+  function Stars(density = 1) {
+    let stars = [];
+    const build = () => {
+      stars = Array.from({ length: areaCount(5200, 260, density) }, () => ({
+        x: Math.random() * W, y: Math.random() * H * 0.85,
+        r: rand(0.4, 1.5), ph: rand(0, 6.28), sp: rand(0.6, 2.2), a: rand(0.25, 0.9),
+      }));
+    };
+    build();
+    return {
+      resize: build,
+      update(dt) { for (const s of stars) s.ph += s.sp * dt; },
+      draw(k) {
+        ctx.fillStyle = '#fff';
+        for (const s of stars) {
+          ctx.globalAlpha = k * s.a * (0.55 + 0.45 * Math.sin(s.ph));
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      },
+    };
+  }
+
+  // Falling snow
+  function Snow() {
+    const flakes = [];
+    const make = (init) => {
+      const r = rand(0.8, 3.4);
+      return { x: rand(0, W), y: init ? rand(-10, H) : rand(-30, -5), r, vy: rand(18, 30) * r,
+               ph: rand(0, 6.28), sw: rand(0.4, 1.3), amp: rand(8, 26), a: rand(0.45, 0.95) };
+    };
+    const sync = () => {
+      const n = areaCount(6500, 240);
+      while (flakes.length < n) flakes.push(make(true));
+      flakes.length = n;
+    };
+    sync();
+    return {
+      resize: sync,
+      update(dt) {
+        for (const f of flakes) {
+          f.y += f.vy * dt; f.ph += f.sw * dt;
+          if (f.y - f.r > H) Object.assign(f, make(false));
+        }
+      },
+      draw(k) {
+        ctx.fillStyle = '#fff';
+        for (const f of flakes) {
+          ctx.globalAlpha = k * f.a;
+          ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.amp, f.y, f.r, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      },
+    };
+  }
+
+  // Emoji that fall (dir 1) or float up (dir -1)
+  function Drift({ emojis, dir = 1, density = 1, spin = true, sizes = [18, 22, 26, 32, 40] }) {
+    const items = [];
+    const make = (init) => {
+      const s = pick(sizes);
+      return { e: pick(emojis), s, x: rand(0, W), y: init ? rand(-s, H + s) : dir > 0 ? -s : H + s,
+               vy: rand(22, 42) * (0.6 + s / 40), ph: rand(0, 6.28), sw: rand(0.4, 1.2), amp: rand(12, 40),
+               rot: rand(0, 6.28), vr: rand(-1, 1), a: rand(0.75, 1) };
+    };
+    const sync = () => {
+      const n = Math.max(1, areaCount(55000, 40, density));
+      while (items.length < n) items.push(make(true));
+      items.length = n;
+    };
+    sync();
+    return {
+      resize: sync,
+      update(dt) {
+        for (const p of items) {
+          p.y += dir * p.vy * dt; p.ph += p.sw * dt; p.rot += p.vr * dt;
+          if (dir > 0 ? p.y - p.s > H : p.y + p.s < 0) Object.assign(p, make(false));
+        }
+      },
+      draw(k) {
+        for (const p of items) {
+          ctx.save();
+          ctx.globalAlpha = k * p.a;
+          ctx.translate(p.x + Math.sin(p.ph) * p.amp, p.y);
+          ctx.rotate(spin ? p.rot : Math.sin(p.ph) * 0.3);
+          drawSprite(p.e, p.s);
+          ctx.restore();
+        }
+      },
+    };
+  }
+
+  // Flapping bats
+  function Bats() {
+    const bats = [];
+    const make = (init) => {
+      const s = rand(22, 44), d = Math.random() < 0.5 ? 1 : -1;
+      return { s, x: init ? rand(0, W) : d > 0 ? -s : W + s, base: rand(H * 0.08, H * 0.6),
+               vx: rand(50, 120) * d * (s / 34), ph: rand(0, 6.28), fl: rand(7, 11), amp: rand(10, 35) };
+    };
+    const sync = () => {
+      const n = Math.max(3, areaCount(140000, 12));
+      while (bats.length < n) bats.push(make(true));
+      bats.length = n;
+    };
+    sync();
+    return {
+      resize: sync,
+      update(dt) {
+        for (const b of bats) {
+          b.x += b.vx * dt; b.ph += dt;
+          if (b.x < -b.s * 2 || b.x > W + b.s * 2) Object.assign(b, make(false));
+        }
+      },
+      draw(k) {
+        for (const b of bats) {
+          ctx.save();
+          ctx.globalAlpha = k * 0.9;
+          ctx.translate(b.x, b.base + Math.sin(b.ph * 1.3) * b.amp);
+          ctx.scale(1, 0.62 + 0.38 * Math.abs(Math.sin(b.ph * b.fl)));
+          drawSprite('🦇', Math.round(b.s));
+          ctx.restore();
+        }
+      },
+    };
+  }
+
+  // Fireworks: rockets that burst into sparks
+  function Fireworks({ colors, rate = 1, life = Infinity }) {
+    const G = 520;
+    let rockets = [], sparks = [], flashes = [], age = 0, wait = rand(0.2, 0.8);
+    const launch = () => {
+      const ty = rand(H * 0.1, H * 0.42);
+      rockets.push({ x: rand(W * 0.12, W * 0.88), y: H + 10, vx: rand(-25, 25),
+                     vy: -Math.sqrt(2 * G * (H + 10 - ty)), c: pick(colors) });
+    };
+    const explode = (r) => {
+      const n = Math.round(rand(55, 95) * (MOTION < 1 ? 0.5 : 1));
+      const c2 = pick(colors), ring = Math.random() < 0.35;
+      const speed = rand(160, 280) * Math.min(1.3, Math.max(0.7, Math.min(W, H) / 700));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283 + rand(-0.05, 0.05);
+        const v = ring ? speed * rand(0.92, 1) : speed * Math.sqrt(Math.random());
+        sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+                      c: Math.random() < 0.5 ? r.c : c2, age: 0, life: rand(1, 1.9),
+                      drag: rand(1.2, 1.8), g: rand(60, 110), tw: Math.random() < 0.4 });
+      }
+      flashes.push({ x: r.x, y: r.y, age: 0, c: r.c });
+    };
+    const sys = {
+      dead: false,
+      update(dt) {
+        age += dt;
+        if (age < life && (wait -= dt) <= 0) { launch(); wait = rand(0.5, 1.5) / rate; }
+        for (const r of rockets) {
+          r.vy += G * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+          if (r.vy >= -20) { r.done = true; explode(r); }
+        }
+        rockets = rockets.filter((r) => !r.done);
+        for (const p of sparks) {
+          const f = Math.exp(-p.drag * dt);
+          p.vx *= f; p.vy = p.vy * f + p.g * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.age += dt;
+        }
+        sparks = sparks.filter((p) => p.age < p.life);
+        for (const fl of flashes) fl.age += dt;
+        flashes = flashes.filter((fl) => fl.age < 0.3);
+        if (age >= life && !rockets.length && !sparks.length) sys.dead = true;
+      },
+      draw(k) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (const fl of flashes) {
+          const g = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, 90);
+          g.addColorStop(0, fl.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = k * 0.35 * (1 - fl.age / 0.3);
+          ctx.fillStyle = g;
+          ctx.fillRect(fl.x - 90, fl.y - 90, 180, 180);
+        }
+        ctx.lineWidth = 2.2;
+        for (const r of rockets) {
+          ctx.globalAlpha = k; ctx.strokeStyle = r.c;
+          ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.vx * 0.05, r.y - r.vy * 0.05); ctx.stroke();
+        }
+        ctx.lineWidth = 1.8;
+        for (const p of sparks) {
+          const t = p.age / p.life;
+          let a = (1 - t) * (1 - t * 0.3);
+          if (p.tw && t > 0.5 && Math.random() < 0.5) a *= 0.25;
+          ctx.globalAlpha = k * a; ctx.strokeStyle = p.c;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06); ctx.stroke();
+        }
+        ctx.restore();
+      },
+    };
+    return sys;
+  }
+
+  // Confetti: steady rain (ambient) and/or cannon bursts from the bottom corners
+  function Confetti({ colors, ambient = 0, burst = 0 }) {
+    let ps = [];
+    const piece = (x, y, vx, vy, amb) => ({
+      x, y, vx, vy, amb, w: rand(6, 10), h: rand(8, 14), rot: rand(0, 6.28), vr: rand(-5, 5),
+      sp: rand(0, 6.28), vs: rand(4, 10), sway: rand(20, 50), c: pick(colors),
+    });
+    const rain = (init) => piece(rand(0, W), init ? rand(-H, H) : rand(-40, -10), 0, rand(40, 90), true);
+    if (ambient) for (let i = 0, n = areaCount(16000, 90, ambient); i < n; i++) ps.push(rain(true));
+    const n = Math.round(burst * MOTION), up = Math.max(0.8, H / 800), side = Math.max(0.5, W / 1440);
+    for (let i = 0; i < n; i++) {
+      const left = i % 2 === 0;
+      ps.push(piece(left ? -10 : W + 10, H * rand(0.75, 1), (left ? 1 : -1) * rand(200, 1300) * side,
+                    -rand(700, 1500) * up, false));
+    }
+    const sys = {
+      dead: false,
+      update(dt) {
+        const f = Math.exp(-2 * dt);
+        for (const p of ps) {
+          if (p.amb) {
+            p.y += p.vy * dt;
+          } else {
+            p.vx *= f; p.vy = p.vy * f + 220 * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt;
+          }
+          p.x += Math.sin(p.sp) * p.sway * dt;
+          p.rot += p.vr * dt; p.sp += p.vs * dt;
+          if (p.y > H + 30) {
+            if (p.amb) Object.assign(p, rain(false));
+            else p.gone = true;
+          }
+        }
+        ps = ps.filter((p) => !p.gone);
+        if (!ps.length) sys.dead = true;
+      },
+      draw(k) {
+        for (const p of ps) {
+          ctx.save();
+          ctx.globalAlpha = k;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.sp));
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+      },
+    };
+    return sys;
+  }
+
+  /* =========================================================
+     State
+     ========================================================= */
+  function toLocal(d) {
+    return `${String(d.getFullYear()).padStart(4, '0')}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function defaults() {
+    // Start with whichever holiday is coming up next.
+    const now = new Date();
+    let best = null;
+    for (const h of HOLIDAYS) {
+      if (!h.chip) continue;
+      const d = nextOccurrence(h, now);
+      if (!best || d < best.d) best = { h, d };
+    }
+    return { name: best.h.name, target: toLocal(best.d), theme: 'auto', custom: cleanCustom() };
+  }
+  // The custom theme's picks, with anything unknown swapped for a default.
+  function cleanCustom(c) {
+    c = c && typeof c === 'object' ? c : {};
+    return {
+      font: Object.hasOwn(FONTS, c.font) ? c.font : 'clean',
+      bg: Object.hasOwn(BACKGROUNDS, c.bg) || c.bg === 'color' || c.bg === 'photo' ? c.bg : 'galaxy',
+      color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color.toLowerCase() : '#7668ff',
+      fx: Object.hasOwn(EFFECTS, c.fx) ? c.fx : 'stars',
+      songs: Array.isArray(c.songs)
+        ? [...new Set(c.songs
+          .map((id) => String(id).replace(/^assets\/music\/(?=[a-z0-9]+\/)/, '')) // songs used to live in assets/music/<theme>/
+          .filter((id) => SONG_BY_ID.has(id)))]
+        : [...DEFAULT_SONGS],
+    };
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s.target === 'string' && !isNaN(new Date(s.target))) {
+        return {
+          name: typeof s.name === 'string' && s.name.trim() ? s.name.slice(0, 60) : 'My Event',
+          target: s.target,
+          theme: s.theme === 'auto' || Object.hasOwn(THEMES, s.theme) ? s.theme : 'auto',
+          custom: cleanCustom(s.custom),
+        };
+      }
+    } catch { /* ignore bad saved data */ }
+    return defaults();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode etc. */ }
+  }
+
+  // The custom background photo is kept on its own, since it's much bigger than the rest.
+  const PHOTO_KEY = 'cowntdown:photo';
+  function storePhoto(data) {
+    try {
+      if (data) localStorage.setItem(PHOTO_KEY, data); else localStorage.removeItem(PHOTO_KEY);
+      return true;
+    } catch { return false; } // storage full or turned off
+  }
+  let customPhoto = (() => { try { return localStorage.getItem(PHOTO_KEY) || null; } catch { return null; } })();
+
+  let state = load();
+  const targetDate = () => { const d = new Date(state.target); return isNaN(d) ? null : d; };
+
+  function autoTheme() {
+    const t = targetDate();
+    const h = t && holidayOn(t);
+    if (h) return { key: h.theme, source: 'date', holiday: h };
+    for (const [re, key] of NAME_HINTS) if (re.test(state.name)) return { key, source: 'name' };
+    return { key: 'default', source: 'none' };
+  }
+  function resolveTheme() {
+    if (state.theme !== 'auto' && THEMES[state.theme]) return { key: state.theme, source: 'manual' };
+    return autoTheme();
+  }
+
+  /* =========================================================
+     UI
+     ========================================================= */
+  const el = {
+    badge: $('#badge'), badgeEmoji: $('#badgeEmoji'), badgeText: $('#badgeText'),
+    title: $('#title'), renameBtn: $('#renameBtn'), when: $('#when'),
+    clock: $('#clock'), done: $('#done'), doneEmoji: $('#doneEmoji'), doneMsg: $('#doneMsg'), again: $('#againBtn'),
+    edit: $('#editBtn'), dlg: $('#editor'),
+    fName: $('#fName'), fDate: $('#fDate'), fTime: $('#fTime'), fTheme: $('#fTheme'), chips: $('#chips'), hint: $('#hint'),
+    customBox: $('#customBox'), fontChips: $('#fontChips'), bgSwatches: $('#bgSwatches'), fxChips: $('#fxChips'),
+    songChips: $('#songChips'), songCount: $('#songCount'), songsAll: $('#songsAll'), songsNone: $('#songsNone'),
+    favicon: $('#favicon'), themeColor: $('#themeColor'),
+  };
+  // Browser toolbar color for each theme (Safari tints its bars with this).
+  const TINTS = {
+    default: '#1d1f4d', newyear: '#0f1438', valentine: '#ff5d8f', stpatrick: '#149455', easter: '#e2efff',
+    canada: '#d80621', july4: '#0e2768', halloween: '#2b0d3d', thanksgiving: '#d8742a', christmas: '#a3000f', birthday: '#c25cff',
+  };
+  const units = ['d', 'h', 'm', 's'].map((k) => ({ num: $('#' + k), lbl: $('#' + k + 'l') }));
+  const UNIT_NAMES = [['Day', 'Days'], ['Hour', 'Hours'], ['Minute', 'Minutes'], ['Second', 'Seconds']];
+  const whenFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' });
+  const bgLayers = [$('#bgA'), $('#bgB')];
+  let bgIdx = 0, bgTimer = 0, currentTheme = null, lastDone = null;
+  const shown = { bg: null, fx: null, music: null }; // what's on screen now, so only changes get redone
+
+  function setBackground(css) {
+    const cur = bgLayers[bgIdx], next = bgLayers[1 - bgIdx];
+    cur.style.transition = 'none'; cur.style.opacity = '1'; cur.style.zIndex = '0';
+    next.style.transition = 'none'; next.style.opacity = '0'; next.style.zIndex = '1';
+    next.style.background = css;
+    void next.offsetWidth; // restart the fade
+    next.style.transition = 'opacity 1.2s ease';
+    next.style.opacity = '1';
+    bgIdx = 1 - bgIdx;
+    clearTimeout(bgTimer);
+    bgTimer = setTimeout(() => { cur.style.opacity = '0'; }, 1300);
+  }
+
+  /* ---------- Music (each theme has its own playlist) ---------- */
+  const music = (() => {
+    const PREF_KEY = 'cowntdown:music';
+    const VOLUME = 0.55;
+    const GESTURES = ['pointerdown', 'pointerup', 'keydown'];
+    const audio = new Audio();
+    audio.preload = 'auto';
+    const box = $('#music'), toggle = $('#musicToggle'), nextBtn = $('#musicNext'), titleEl = $('#musicTitle');
+    let tracks = null, order = [], idx = 0, active = false, waiting = false, armed = false, fadeTimer = 0, errors = 0;
+    let wantOn = (() => { try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch { return true; } })();
+    const savePref = () => { try { localStorage.setItem(PREF_KEY, wantOn ? 'on' : 'off'); } catch { /* ignore */ } };
+    const current = () => tracks && tracks[order[idx]];
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    // Timer-based (not rAF) so fades still finish while the tab is in the background.
+    function fadeTo(v, ms, done) {
+      clearInterval(fadeTimer);
+      const from = audio.volume, start = performance.now();
+      fadeTimer = setInterval(() => {
+        const k = Math.min(1, (performance.now() - start) / ms);
+        audio.volume = from + (v - from) * k;
+        if (k === 1) { clearInterval(fadeTimer); if (done) done(); }
+      }, 40);
+    }
+    function render() {
+      const playing = wantOn && !waiting && !audio.paused;
+      box.classList.toggle('playing', playing);
+      box.classList.toggle('waiting', waiting);
+      toggle.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+      const t = current();
+      titleEl.textContent = waiting ? 'Tap anywhere to play music' : t ? `${t.title} · ${t.artist}` : '';
+    }
+    function load(i) {
+      idx = (i + order.length) % order.length;
+      const t = current();
+      audio.src = t.src;
+      if ('mediaSession' in navigator && 'MediaMetadata' in window) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'Countdown' });
+      }
+      render();
+    }
+    function play() {
+      if (!active) return;
+      clearInterval(fadeTimer);
+      if (audio.paused) audio.volume = 0;
+      audio.play().then(() => {
+        errors = 0; waiting = false; disarm(); render();
+        fadeTo(VOLUME, 1200);
+      }).catch((err) => {
+        // Browsers block sound until the person interacts with the page.
+        if (err.name === 'NotAllowedError') { waiting = true; arm(); render(); }
+      });
+    }
+    function pause(ms = 600) {
+      waiting = false; disarm();
+      fadeTo(0, ms, () => { audio.pause(); render(); });
+      render();
+    }
+    function onGesture(e) {
+      if (box.contains(e.target)) return; // the player's own buttons handle themselves
+      if (active && wantOn) play();
+    }
+    function arm() {
+      if (armed) return;
+      armed = true;
+      for (const ev of GESTURES) document.addEventListener(ev, onGesture, true);
+    }
+    function disarm() {
+      if (!armed) return;
+      armed = false;
+      for (const ev of GESTURES) document.removeEventListener(ev, onGesture, true);
+    }
+
+    toggle.addEventListener('click', () => {
+      if (wantOn && !waiting && !audio.paused) { wantOn = false; savePref(); pause(); }
+      else { wantOn = true; savePref(); play(); }
+    });
+    nextBtn.addEventListener('click', () => { load(idx + 1); wantOn = true; savePref(); play(); });
+    audio.addEventListener('ended', () => { load(idx + 1); play(); });
+    audio.addEventListener('error', () => {
+      if (!tracks || ++errors >= tracks.length) return; // every song failed: stop trying
+      load(idx + 1);
+      if (wantOn) play();
+    });
+    audio.addEventListener('play', render);
+    audio.addEventListener('pause', render);
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler('play', () => { wantOn = true; savePref(); play(); });
+        navigator.mediaSession.setActionHandler('pause', () => { wantOn = false; savePref(); pause(); });
+        navigator.mediaSession.setActionHandler('nexttrack', () => nextBtn.click());
+      } catch { /* action not supported */ }
+    }
+
+    let switchTimer = 0;
+    function start(list) {
+      if (tracks !== list) {
+        const cur = current(), keep = cur ? list.indexOf(cur) : -1;
+        tracks = list; errors = 0;
+        order = shuffle([...list.keys()]);
+        if (keep >= 0) {
+          // The song playing now is in the new list too: let it keep going, then carry on with the rest.
+          order.splice(order.indexOf(keep), 1);
+          order.unshift(keep);
+          idx = 0;
+        } else {
+          load(0);
+        }
+      }
+      if (wantOn) play(); else render();
+    }
+
+    return {
+      setTracks(list) {
+        clearTimeout(switchTimer);
+        if (!list || !list.length) {
+          if (active) { active = false; waiting = false; disarm(); fadeTo(0, 800, () => audio.pause()); }
+          box.hidden = true;
+          return;
+        }
+        active = true;
+        box.hidden = false;
+        if (!tracks || tracks === list || list.includes(current())) { start(list); return; }
+        // New theme: fade the old song out, and wait a moment so clicking
+        // through themes doesn't start downloading a song for each one.
+        if (!audio.paused) fadeTo(0, 500);
+        switchTimer = setTimeout(() => start(list), 650);
+      },
+    };
+  })();
+
+  function applyTheme() {
+    const r = resolveTheme();
+    const t = THEMES[r.key];
+    el.badgeEmoji.textContent = t.emoji;
+    el.badgeText.textContent = `${t.label} theme`;
+    el.badge.title =
+      r.source === 'date' ? `Matched ${r.holiday.name} from the date. Click to change.` :
+      r.source === 'name' ? 'Matched from the event name. Click to change.' :
+      r.source === 'manual' ? 'Picked by you. Click to change.' :
+      'No holiday on this date. Click to pick a theme.';
+    const root = document.documentElement;
+    let bg = t.bg, tint = TINTS[r.key] || TINTS.default, fxKey = r.key, list = t.music;
+    if (r.key === 'custom') {
+      const c = state.custom, look = customLook(), font = FONTS[c.font];
+      bg = look.css; tint = look.tint; t.light = look.light;
+      fxKey = 'custom:' + c.fx;
+      t.fx = EFFECTS[c.fx].make;
+      list = t.music = customSongs();
+      root.style.setProperty('--custom-font', font.css);
+      root.style.setProperty('--custom-weight', font.weight);
+    }
+    if (r.key !== currentTheme) {
+      currentTheme = r.key;
+      root.dataset.theme = r.key;
+      el.favicon.href = 'data:image/svg+xml,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">${t.emoji}</text></svg>`);
+    }
+    root.dataset.tone = t.light ? 'light' : 'dark';
+    el.themeColor.content = tint;
+    if (bg !== shown.bg) { shown.bg = bg; setBackground(bg); }
+    if (fxKey !== shown.fx) { shown.fx = fxKey; setAmbient(t.fx(t)); }
+    if (list !== shown.music) { shown.music = list; music.setTracks(list); }
+  }
+
+  // The custom theme's background, toolbar tint and whether it needs dark text.
+  function customLook() {
+    const c = state.custom;
+    if (c.bg === 'photo' && customPhoto) return { css: photoBg(customPhoto), tint: '#111111', light: false };
+    if (c.bg === 'color') return { css: colorBg(c.color), tint: c.color, light: isLight(c.color) };
+    const b = BACKGROUNDS[c.bg] || BACKGROUNDS.galaxy;
+    return { css: b.css, tint: b.tint, light: !!b.light };
+  }
+  // The same list comes back until the picks change, so the music isn't restarted for nothing.
+  let songsMemo = { key: null, list: [] };
+  function customSongs() {
+    const key = state.custom.songs.join('|');
+    if (key !== songsMemo.key) songsMemo = { key, list: state.custom.songs.map((id) => SONG_BY_ID.get(id)).filter(Boolean) };
+    return songsMemo.list;
+  }
+
+  function bump(node) {
+    node.classList.remove('tick');
+    void node.offsetWidth;
+    node.classList.add('tick');
+  }
+
+  function celebrate(big) {
+    const t = THEMES[currentTheme];
+    addBurst(Confetti({ colors: t.colors, burst: big ? 280 : 130 }));
+    if (big && !t.light) addBurst(Fireworks({ colors: t.colors, rate: 3.5, life: 7 }));
+  }
+
+  // source: 'load' | 'tick' | 'edit'
+  function render(source) {
+    const t = targetDate();
+    if (!t) return;
+    const diff = t - Date.now();
+    const done = diff <= 0;
+
+    if (done) {
+      const theme = THEMES[currentTheme];
+      const h = holidayOn(t);
+      el.doneEmoji.textContent = theme.emoji;
+      el.doneMsg.textContent = theme.done;
+      el.again.textContent = h ? `Count down to next ${h.name}` : 'Same time next year';
+      el.clock.hidden = true;
+      el.done.hidden = false;
+      document.body.classList.remove('final');
+      document.title = `🎉 ${theme.done} · ${state.name}`;
+      if (source === 'tick' && lastDone === false) celebrate(true);
+      if (source === 'load') celebrate(false);
+    } else {
+      const total = Math.ceil(diff / 1000);
+      const vals = [Math.floor(total / 86400), Math.floor((total % 86400) / 3600), Math.floor((total % 3600) / 60), total % 60];
+      vals.forEach((v, i) => {
+        const text = i === 0 && v > 99 ? String(v) : pad(v);
+        const u = units[i];
+        if (u.num.textContent !== text) {
+          u.num.textContent = text;
+          u.num.classList.toggle('long', text.length > 3);
+          if (source === 'tick') bump(u.num);
+        }
+        u.lbl.textContent = UNIT_NAMES[i][v === 1 ? 0 : 1];
+      });
+      el.clock.hidden = false;
+      el.done.hidden = true;
+      document.body.classList.toggle('final', total <= 10);
+      const [d, h, m, s] = vals;
+      document.title = `${d ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)} · ${state.name}`;
+    }
+    lastDone = done;
+  }
+
+  function syncText() {
+    if (document.activeElement !== el.title) el.title.textContent = state.name;
+    const t = targetDate();
+    el.when.textContent = t ? whenFmt.format(t) : '';
+  }
+
+  function commit() {
+    save();
+    syncText();
+    applyTheme();
+    render('edit');
+    if (el.dlg.open) syncEditorExtras();
+  }
+
+  /* ---------- Inline rename ---------- */
+  try { el.title.contentEditable = 'plaintext-only'; } catch { el.title.contentEditable = 'true'; }
+  if (el.title.contentEditable !== 'plaintext-only') {
+    el.title.contentEditable = 'true';
+    el.title.addEventListener('paste', (e) => {
+      e.preventDefault();
+      document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' '));
+    });
+  }
+  const cleanName = (s) => s.replace(/\s+/g, ' ').trim().slice(0, 60);
+  el.title.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); el.title.blur(); }
+    if (e.key === 'Escape') { el.title.textContent = state.name; el.title.blur(); }
+  });
+  el.title.addEventListener('input', () => {
+    state.name = cleanName(el.title.textContent) || 'My Event';
+    commit();
+  });
+  el.title.addEventListener('blur', () => {
+    state.name = cleanName(el.title.textContent) || 'My Event';
+    el.title.textContent = state.name;
+    commit();
+  });
+  el.renameBtn.addEventListener('click', () => {
+    el.title.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el.title);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  });
+
+  /* ---------- Editor dialog ---------- */
+  let snapshot = null;
+
+  el.fTheme.innerHTML = '<option value="auto">Auto</option>' +
+    Object.entries(THEMES).map(([k, t]) => `<option value="${k}">${t.emoji} ${t.label}</option>`).join('');
+  el.chips.innerHTML = HOLIDAYS.map((h, i) => (h.chip ? `<button type="button" class="chip" data-i="${i}">${h.chip}</button>` : '')).join('') +
+    '<button type="button" class="chip make" data-custom="1">✨ Make your own</button>';
+
+  /* ---------- Custom theme picks ---------- */
+  const make = (tag, props = {}, kids = []) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) n.append(k);
+    return n;
+  };
+  for (const [k, f] of Object.entries(FONTS)) {
+    const b = make('button', { type: 'button', className: 'chip font-chip', textContent: f.label });
+    b.dataset.font = k;
+    b.style.fontFamily = f.css;
+    b.style.fontWeight = f.weight;
+    el.fontChips.append(b);
+  }
+  for (const [k, b] of Object.entries(BACKGROUNDS)) {
+    const s = make('button', { type: 'button', className: 'swatch' }, [make('span', { textContent: b.label })]);
+    s.dataset.bg = k;
+    s.style.backgroundImage = b.css;
+    s.classList.toggle('pale', !!b.light);
+    el.bgSwatches.append(s);
+  }
+  const colorInput = make('input', { type: 'color', value: '#7668ff' });
+  const colorTile = make('label', { className: 'swatch' }, [colorInput, make('span', { textContent: '🎨 Any color' })]);
+  colorTile.dataset.bg = 'color';
+  const photoTile = make('button', { type: 'button', className: 'swatch', hidden: true }, [make('span', { textContent: 'Your photo' })]);
+  photoTile.dataset.bg = 'photo';
+  const photoInput = make('input', { type: 'file', accept: 'image/*' });
+  const addPhotoText = make('span', { textContent: '📷 Add a photo' });
+  const addPhotoTile = make('label', { className: 'swatch add' }, [photoInput, addPhotoText]);
+  el.bgSwatches.append(colorTile, photoTile, addPhotoTile);
+  for (const [k, f] of Object.entries(EFFECTS)) {
+    const b = make('button', { type: 'button', className: 'chip', textContent: f.label });
+    b.dataset.fx = k;
+    el.fxChips.append(b);
+  }
+  for (const g of LIBRARY) {
+    const chips = make('div', { className: 'chips' });
+    for (const s of g.songs) {
+      const b = make('button', { type: 'button', className: 'chip', textContent: s.title, title: `${s.title} · ${s.artist}` });
+      b.dataset.song = s.src;
+      chips.append(b);
+    }
+    el.songChips.append(make('div', {}, [make('p', { className: 'song-group-name', textContent: g.name }), chips]));
+  }
+
+  let tilePhoto = null; // the photo shown on the "Your photo" tile
+  function syncCustomEditor() {
+    const on = state.theme === 'custom', c = state.custom;
+    el.customBox.hidden = !on;
+    el.hint.hidden = on;
+    el.chips.querySelector('.make').classList.toggle('active', on);
+    if (!on) return;
+    const press = (root, attr, isOn) => root.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(isOn(b.dataset[attr]))));
+    press(el.fontChips, 'font', (k) => k === c.font);
+    press(el.fxChips, 'fx', (k) => k === c.fx);
+    press(el.songChips, 'song', (id) => c.songs.includes(id));
+    const bgNow = c.bg === 'photo' && !customPhoto ? 'galaxy' : c.bg;
+    el.bgSwatches.querySelectorAll('[data-bg]').forEach((s) => {
+      s.classList.toggle('on', s.dataset.bg === bgNow);
+      if (s.tagName === 'BUTTON') s.setAttribute('aria-pressed', String(s.dataset.bg === bgNow));
+    });
+    colorInput.value = c.color;
+    colorTile.style.backgroundImage = colorBg(c.color);
+    colorTile.classList.toggle('pale', isLight(c.color));
+    if (tilePhoto !== customPhoto) {
+      tilePhoto = customPhoto;
+      photoTile.hidden = !customPhoto;
+      photoTile.style.backgroundImage = customPhoto ? `url("${customPhoto}")` : '';
+      addPhotoText.textContent = customPhoto ? '📷 New photo' : '📷 Add a photo';
+    }
+    const n = c.songs.length;
+    el.songCount.textContent = n ? `${n} picked` : 'No music';
+  }
+
+  // Shrink a picked photo so it loads fast and fits in the browser's storage.
+  async function readPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = url;
+      });
+      let data = null;
+      for (const [max, quality] of [[1600, 0.82], [1200, 0.75], [900, 0.7]]) {
+        const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = make('canvas', { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) });
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        data = cv.toDataURL('image/jpeg', quality);
+        if (storePhoto(data)) return data;
+      }
+      return data; // too big to save: it still shows until the page is reloaded
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  el.fontChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-font]');
+    if (b) { state.custom.font = b.dataset.font; commit(); }
+  });
+  el.fxChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fx]');
+    if (b) { state.custom.fx = b.dataset.fx; commit(); }
+  });
+  el.bgSwatches.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-bg]');
+    if (b) { state.custom.bg = b.dataset.bg; commit(); }
+  });
+  colorInput.addEventListener('click', () => { state.custom.bg = 'color'; commit(); });
+  colorInput.addEventListener('input', () => { state.custom.bg = 'color'; state.custom.color = colorInput.value.toLowerCase(); commit(); });
+  photoInput.addEventListener('change', async () => {
+    const file = photoInput.files && photoInput.files[0];
+    photoInput.value = ''; // so the same photo can be picked again
+    if (!file) return;
+    addPhotoText.textContent = 'Loading…';
+    try {
+      customPhoto = await readPhoto(file);
+      state.custom.bg = 'photo';
+    } catch {
+      addPhotoText.textContent = "Couldn't open that photo";
+      tilePhoto = undefined; // let the next sync reset the label
+      setTimeout(syncCustomEditor, 2500);
+      return;
+    }
+    commit();
+  });
+  el.songChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-song]');
+    if (!b) return;
+    const id = b.dataset.song, songs = state.custom.songs;
+    state.custom.songs = songs.includes(id) ? songs.filter((s) => s !== id) : [...songs, id];
+    commit();
+  });
+  el.songsAll.addEventListener('click', () => { state.custom.songs = [...SONG_BY_ID.keys()]; commit(); });
+  el.songsNone.addEventListener('click', () => { state.custom.songs = []; commit(); });
+
+  function syncEditorExtras() {
+    const a = autoTheme(), t = THEMES[a.key];
+    el.fTheme.options[0].textContent =
+      a.source === 'date' ? `Auto · ${t.emoji} ${t.label} (from the date)` :
+      a.source === 'name' ? `Auto · ${t.emoji} ${t.label} (from the name)` :
+      'Auto · ⏳ Classic (no holiday on this date)';
+    const target = targetDate(), h = target && holidayOn(target);
+    el.chips.querySelectorAll('.chip[data-i]').forEach((c) => {
+      const ch = HOLIDAYS[+c.dataset.i];
+      c.classList.toggle('active', !!h && ch === h && state.theme !== 'custom');
+    });
+    syncCustomEditor();
+  }
+  function fillEditor() {
+    el.fName.value = state.name;
+    const [datePart, timePart = '00:00'] = state.target.split('T');
+    el.fDate.value = datePart;
+    el.fTime.value = timePart.slice(0, 5);
+    el.fTheme.value = state.theme;
+    syncEditorExtras();
+  }
+  function openEditor(focus = el.fName) {
+    if (el.dlg.open) return;
+    snapshot = { state: JSON.parse(JSON.stringify(state)), photo: customPhoto };
+    el.dlg.returnValue = '';
+    fillEditor();
+    el.dlg.showModal();
+    focus.focus();
+  }
+
+  el.fName.addEventListener('input', () => { state.name = cleanName(el.fName.value) || 'My Event'; commit(); });
+  const onWhen = () => {
+    if (!el.fDate.value) return;
+    state.target = `${el.fDate.value}T${el.fTime.value || '00:00'}`;
+    commit();
+  };
+  el.fDate.addEventListener('input', onWhen);
+  el.fDate.addEventListener('change', onWhen);
+  el.fTime.addEventListener('input', onWhen);
+  el.fTime.addEventListener('change', onWhen);
+  el.fTheme.addEventListener('change', () => { state.theme = el.fTheme.value; commit(); });
+  el.chips.addEventListener('click', (e) => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    if (c.dataset.custom) {
+      state.theme = 'custom';
+      fillEditor();
+      commit();
+      el.customBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    const h = HOLIDAYS[+c.dataset.i];
+    state = { ...state, name: h.name, target: toLocal(nextOccurrence(h)), theme: 'auto' };
+    fillEditor();
+    commit();
+  });
+  el.dlg.addEventListener('close', () => {
+    if (el.dlg.returnValue !== 'done' && snapshot) {
+      state = snapshot.state;
+      if (customPhoto !== snapshot.photo) { customPhoto = snapshot.photo; storePhoto(customPhoto); }
+      commit();
+    }
+    snapshot = null;
+  });
+
+  el.edit.addEventListener('click', () => openEditor());
+  el.badge.addEventListener('click', () => openEditor(el.fTheme));
+  el.again.addEventListener('click', () => {
+    const t = targetDate();
+    if (!t) return;
+    state.target = toLocal(sameTimeNextYear(t));
+    commit();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'e' || e.metaKey || e.ctrlKey || e.altKey || el.dlg.open) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    e.preventDefault();
+    openEditor();
+  });
+
+  /* =========================================================
+     Start
+     ========================================================= */
+  // Optional photo backgrounds: used only when the file exists, otherwise the drawn one stays.
+  for (const t of Object.values(THEMES)) {
+    if (!t.photo) continue;
+    const img = new Image();
+    img.onload = () => {
+      t.bg = `radial-gradient(ellipse at 50% 45%, rgba(60, 0, 8, .08) 0%, rgba(45, 0, 6, .55) 100%), url("${t.photo}") center / cover no-repeat, ${t.bg}`;
+      applyTheme();
+    };
+    img.src = t.photo;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  syncText();
+  applyTheme();
+  render('load');
+
+  const loop = () => { render('tick'); setTimeout(loop, 1000 - (Date.now() % 1000) + 15); };
+  setTimeout(loop, 1000 - (Date.now() % 1000) + 15);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render('tick'); });
+  requestAnimationFrame(frame);
+
+  // Offline support once it's on a real website (not when opened as a local file).
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* app still works online */ });
+  }
+})();
+</script>
+</body>
+</html>
