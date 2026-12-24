@@ -20,11 +20,12 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
   | Dec 24 / Dec 25 | 🎄 Christmas: snow, ornaments and Christmas music |
 
 - **6 clock styles:** 🔲 Cards, 🌈 Dial (rings of numbers that turn, with how much of the wait is done in the middle), 📟 Flip, ⭕ Rings, 🔢 Digital, and 💬 Words & fun facts (sleeps left, heartbeats, songs you could play).
-- **Tap for a surprise:** tap anywhere on the background and theme treats pop out (snowmen and presents at Christmas, candy at Halloween…). Tap fast for a combo!
+- **Tap for fireworks:** tap anywhere on the background and a firework shoots up and bursts right there, in the theme's colors. There are 10 kinds, from golden willows and palm trees to rings, stars, hearts and smiley faces. Tap 8 times fast for a grand finale!
 - **🎮 Catch the treats:** a mini game to play while you wait. Move the basket to catch treats and 🌟 stars, and dodge the 💣. Your best score is saved.
 - **Cheers on the way:** confetti when you're halfway there and with a week, a day, an hour, 10 minutes and 1 minute to go.
 - **Giant final countdown:** the last 10 seconds zoom across the screen, one huge number at a time.
-- **Sound effects:** little pops, chimes and a fanfare at zero. Turn them off in **Change event**.
+- **Prettier effects:** glowing firework trails, soft snow that drifts in the wind, twinkling stars with shooting stars, leaves that tumble as they fall, and confetti that flips and shines.
+- **Sound effects:** firework whooshes and bangs, chimes and a fanfare at zero. Turn them off in **Change event**.
 - **🤫 10 secret words:** type one to see what happens (hints are in **Change event**).
 - **Music for every theme:** each holiday has its own songs, from spooky Halloween music to Irish fiddles on St. Patrick's Day.
 - **Make your own theme:** pick **✨ Custom** and choose a font, a background (a preset, any color, one of 17 photos or your own photo), effects like snow or confetti, and as many songs as you want from the whole song list.
