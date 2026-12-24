@@ -20,6 +20,12 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
   | Dec 24 / Dec 25 | 🎄 Christmas: snow, ornaments and Christmas music |
 
 - **6 clock styles:** 🔲 Cards, 🌈 Dial (rings of numbers that turn, with how much of the wait is done in the middle), 📟 Flip, ⭕ Rings, 🔢 Digital, and 💬 Words & fun facts (sleeps left, heartbeats, songs you could play).
+- **Tap for a surprise:** tap anywhere on the background and theme treats pop out (snowmen and presents at Christmas, candy at Halloween…). Tap fast for a combo!
+- **🎮 Catch the treats:** a mini game to play while you wait. Move the basket to catch treats and 🌟 stars, and dodge the 💣. Your best score is saved.
+- **Cheers on the way:** confetti when you're halfway there and with a week, a day, an hour, 10 minutes and 1 minute to go.
+- **Giant final countdown:** the last 10 seconds zoom across the screen, one huge number at a time.
+- **Sound effects:** little pops, chimes and a fanfare at zero. Turn them off in **Change event**.
+- **🤫 10 secret words:** type one to see what happens (hints are in **Change event**).
 - **Music for every theme:** each holiday has its own songs, from spooky Halloween music to Irish fiddles on St. Patrick's Day.
 - **Make your own theme:** pick **✨ Custom** and choose a font, a background (a preset, any color, one of 17 photos or your own photo), effects like snow or confetti, and as many songs as you want from the whole song list.
 - **Name-based themes:** if the date isn't a holiday, the name can still pick a theme, so "Sam's birthday" gets confetti and balloons.
@@ -31,6 +37,8 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
 - Click the title to rename the event.
 - Click **Change event** (or press **E**) to set the date and time, pick a theme or clock style, or use a quick pick.
 - Tap the clock (or press **C**) to switch to the next clock style.
+- Tap **🎮 Play** (or press **G**) to play Catch the treats.
+- Try secret words in the 🤫 box in **Change event**. On a computer, you can also just type them anywhere on the page.
 - For your own look, choose **✨ Make your own** in the quick picks (or **✨ Custom** under Theme). Everything changes live; press **Done** to keep it or **Cancel** to undo.
 - Use the music player in the top-right corner to pause or skip songs. Each theme has its own songs, and pausing stays paused until you press play again.
 

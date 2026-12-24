@@ -146,6 +146,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: max(40px, calc(env(safe-area-inset-top) + 16px)) 18px 120px;
     text-align: center;
+    transition: opacity .6s ease;
   }
 
   .badge {
@@ -392,9 +393,81 @@
     font: 600 .75rem var(--sans); padding: 2px 6px; border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, .35); opacity: .8;
   }
-  .fab { position: fixed; z-index: 4; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); }
-  .fab:hover { transform: translateX(-50%) translateY(-1px); }
-  @media (hover: none) { .fab kbd { display: none; } }
+  /* The buttons at the bottom: the game and "Change event" */
+  .dock {
+    position: fixed; z-index: 4; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; gap: 10px; width: max-content; max-width: calc(100vw - 24px);
+  }
+  .dock .btn { white-space: nowrap; }
+  @media (hover: none) { .dock kbd { display: none; } }
+  .done-emoji { cursor: pointer; user-select: none; -webkit-user-select: none; }
+
+  /* The last 10 seconds: a giant number for each one */
+  .bigcount {
+    position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none;
+    font: 900 clamp(9rem, 50vmin, 24rem) / 1 var(--title-font); font-variant-numeric: tabular-nums;
+    color: var(--accent); opacity: 0;
+    text-shadow: 0 0 60px color-mix(in srgb, var(--accent) 55%, transparent), 0 12px 50px rgba(0, 0, 0, .35);
+  }
+  .bigcount.go { animation: zoomnum 1s cubic-bezier(.2, .9, .3, 1) forwards; }
+  @keyframes zoomnum {
+    0% { transform: scale(2.2); opacity: 0; }
+    22% { transform: scale(1); opacity: .95; }
+    70% { opacity: .8; }
+    100% { transform: scale(.75); opacity: 0; }
+  }
+  body.final .stage { opacity: .3; }
+
+  /* Secret words */
+  body.disco .bg { animation: disco 1.4s linear infinite; }
+  @keyframes disco { to { filter: hue-rotate(360deg) saturate(1.4); } }
+  body.quake .stage { animation: quake .4s ease-in-out 4; }
+  @keyframes quake {
+    25% { transform: translate(-7px, 3px) rotate(-.7deg); }
+    50% { transform: translate(6px, -4px) rotate(.6deg); }
+    75% { transform: translate(-4px, -2px) rotate(-.3deg); }
+  }
+
+  /* ---------- Catch game ---------- */
+  .game {
+    position: fixed; inset: 0; z-index: 6; display: grid; place-items: center;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    background: rgba(6, 6, 16, .62); color: #fff;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  [data-tone="light"] .game { background: rgba(255, 255, 255, .5); color: var(--text); }
+  .game canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .game-hud {
+    position: absolute; left: 0; right: 0; top: max(14px, env(safe-area-inset-top));
+    display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px;
+    font-weight: 800; font-size: 1.2rem; pointer-events: none;
+  }
+  .game-clock {
+    flex: 1; min-width: 0; text-align: center; font-size: .9rem; font-weight: 700; opacity: .8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+  }
+  .game-hud .icon-btn { pointer-events: auto; width: 40px; height: 40px; }
+  [data-tone="light"] .game .icon-btn { background: rgba(0, 0, 0, .08); }
+  .game-card {
+    position: relative; width: min(360px, calc(100vw - 32px)); padding: 26px 22px 24px; border-radius: 24px;
+    text-align: center; color: #f4f4f8;
+    background: rgba(16, 16, 26, .92); border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+    animation: pop .5s cubic-bezier(.2, .9, .3, 1.3) both;
+  }
+  .game-emoji { font-size: 3.4rem; line-height: 1; }
+  .game-card h2 { margin: 10px 0 8px; font-family: var(--title-font); font-weight: var(--title-weight); font-size: 1.8rem; }
+  .game-card p { margin: 0 0 10px; line-height: 1.45; color: rgba(244, 244, 248, .78); }
+  .game-card .game-best { font-weight: 800; color: #ffd76a; }
+  .game-card .btn { margin-top: 6px; padding: 12px 30px; font-size: 1.05rem; }
+  @media (max-width: 480px) { .game-hud { font-size: 1.05rem; gap: 10px; } .game-clock { font-size: .78rem; } }
+
+  /* Secret words in the editor */
+  .secret-row { display: flex; gap: 8px; }
+  .secret-row .btn { flex: none; padding: 10px 16px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); }
+  .chip.locked { cursor: default; border-style: dashed; color: rgba(244, 244, 248, .6); font-size: .82rem; }
+  .chip.locked:hover { background: rgba(255, 255, 255, .06); }
+  .shake { animation: quake .35s ease-in-out 2; }
 
   /* ---------- Music player ---------- */
   .music {
@@ -527,7 +600,9 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .num.tick, body.final .unit.sec, .done-emoji, .done-msg, .music.playing .eq i,
-    .tick, body.final .face:not(.cards) .sec, .led-colon i { animation: none; }
+    .tick, body.final .face:not(.cards) .sec, .led-colon i, body.disco .bg, body.quake .stage, .shake { animation: none; }
+    .bigcount.go { animation: fadenum 1s ease forwards; }
+    @keyframes fadenum { 20%, 70% { opacity: .9; } 100% { opacity: 0; } }
   }
 </style>
 </head>
@@ -566,11 +641,35 @@
     </section>
   </main>
 
-  <button class="btn fab" id="editBtn" type="button">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
-    Change event <kbd>E</kbd>
-  </button>
+  <div class="dock">
+    <button class="btn" id="gameBtn" type="button" title="Play a game while you wait">
+      <span aria-hidden="true">🎮</span> Play <kbd>G</kbd>
+    </button>
+    <button class="btn fab" id="editBtn" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+      Change event <kbd>E</kbd>
+    </button>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="bigcount" id="bigcount" aria-hidden="true"></div>
+
+  <!-- Catch game: catch the treats while you wait (press G) -->
+  <div class="game" id="game" role="dialog" aria-modal="true" aria-label="Catch the treats game" hidden>
+    <canvas id="gameCanvas" aria-hidden="true"></canvas>
+    <div class="game-hud">
+      <span id="gameScore">⭐ 0</span>
+      <span id="gameLives" aria-label="Lives"></span>
+      <span class="game-clock" id="gameClock"></span>
+      <button class="icon-btn" id="gameClose" type="button" aria-label="Close the game">✕</button>
+    </div>
+    <div class="game-card" id="gameCard">
+      <div class="game-emoji" id="gameEmoji" aria-hidden="true">🧺</div>
+      <h2 id="gameTitle">Catch the treats!</h2>
+      <p id="gameText"></p>
+      <p class="game-best" id="gameBest"></p>
+      <button class="btn primary" id="gameStart" type="button">Play</button>
+    </div>
+  </div>
 
   <div class="music" id="music" hidden>
     <button class="music-btn" id="musicToggle" type="button" aria-label="Play music">
@@ -614,6 +713,14 @@
         <small class="tip">Tip: tap the clock to switch styles.</small>
       </div>
 
+      <div class="field">
+        <span>Sound effects</span>
+        <div class="chips" id="sfxChips">
+          <button type="button" class="chip" data-sfx="on">🔊 On</button>
+          <button type="button" class="chip" data-sfx="off">🔇 Off</button>
+        </div>
+      </div>
+
       <section class="custom" id="customBox" aria-label="Your custom theme" hidden>
         <div class="field">
           <span>Font</span>
@@ -643,6 +750,20 @@
       <div class="field">
         <span>Quick picks</span>
         <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span id="secretLabel">🤫 Secret words</span>
+          <small id="secretCount" aria-live="polite"></small>
+        </div>
+        <div class="secret-row">
+          <input id="fSecret" type="text" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 placeholder="Type a secret word…" aria-labelledby="secretLabel">
+          <button type="button" class="btn" id="secretTry">Try it</button>
+        </div>
+        <small class="tip" id="secretMsg" aria-live="polite">Use the hints to guess them. Tap one you found to see it again. On a computer, you can type them anywhere.</small>
+        <div class="chips" id="secretChips"></div>
       </div>
 
       <footer>
@@ -899,6 +1020,22 @@
       bg: '', colors: ['#ffd35c', '#5cf0ff', '#ff5ca8', '#7dff8a', '#ffffff', '#9aa6ff'],
       fx: () => [],
     },
+  };
+
+  // What pops out when the screen is tapped, and what falls in the catch game, for each theme.
+  const TREATS = {
+    default: ['⭐', '🌟', '💎', '🍬', '🪐'],
+    newyear: ['🎉', '🎊', '✨', '⭐', '🎆'],
+    valentine: ['💖', '💌', '🍫', '🌹', '🧸'],
+    stpatrick: ['🍀', '🪙', '🌈', '☘️', '🎩'],
+    easter: ['🥚', '🐣', '🌷', '🍫', '🐰'],
+    canada: ['🍁', '🥞', '🍟', '🦫', '🏒'],
+    july4: ['⭐', '🍔', '🌭', '🍉', '🎆'],
+    halloween: ['🍬', '🍭', '🍫', '🎃', '👻'],
+    thanksgiving: ['🥧', '🌽', '🍎', '🍂', '🦃'],
+    christmas: ['🎁', '🍪', '⭐', '🔔', '🍬', '⛄'],
+    birthday: ['🎁', '🍰', '🎈', '🍭', '🧁'],
+    custom: ['✨', '⭐', '🎉', '💎', '🍬'],
   };
 
   /* ---------- Background photos (from Wikimedia Commons; credits in README.md) ---------- */
@@ -1293,7 +1430,7 @@
           }
         }
         ps = ps.filter((p) => !p.gone);
-        if (!ps.length) sys.dead = true;
+        if (!ps.length && !ambient) sys.dead = true;
       },
       draw(k) {
         for (const p of ps) {
@@ -1310,6 +1447,137 @@
     };
     return sys;
   }
+
+  // A pop of emoji and sparkles where the screen was tapped
+  function Pop({ x, y, emojis, colors, big = false }) {
+    const n = Math.round((big ? 22 : 9) * (MOTION < 1 ? 0.6 : 1));
+    let age = 0;
+    const bits = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * 6.283 + rand(-0.3, 0.3), v = rand(160, big ? 560 : 380);
+      return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - rand(60, 160), e: pick(emojis),
+               s: 2 * Math.round(rand(10, big ? 21 : 16)), rot: rand(-0.4, 0.4), vr: rand(-5, 5), life: rand(0.8, 1.3) };
+    });
+    const sparks = Array.from({ length: big ? 30 : 14 }, () => {
+      const a = rand(0, 6.283), v = rand(80, big ? 420 : 260);
+      return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: pick(colors), r: rand(1.5, 3.5), life: rand(0.35, 0.7) };
+    });
+    const sys = {
+      dead: false,
+      update(dt) {
+        age += dt;
+        const f = Math.exp(-2.2 * dt);
+        for (const b of bits) { b.vx *= f; b.vy = b.vy * f + 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; }
+        for (const p of sparks) { p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; }
+        if (age > 1.4) sys.dead = true;
+      },
+      draw() {
+        ctx.save();
+        const rt = Math.min(1, age / 0.45);
+        if (rt < 1) {
+          ctx.globalAlpha = (1 - rt) * 0.8;
+          ctx.strokeStyle = colors[0];
+          ctx.lineWidth = 3 * (1 - rt) + 0.5;
+          ctx.beginPath(); ctx.arc(x, y, 10 + rt * (big ? 140 : 80), 0, 6.283); ctx.stroke();
+        }
+        for (const p of sparks) {
+          const t = age / p.life;
+          if (t >= 1) continue;
+          ctx.globalAlpha = 1 - t;
+          ctx.fillStyle = p.c;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - t * 0.5), 0, 6.283); ctx.fill();
+        }
+        ctx.restore();
+        for (const b of bits) {
+          const t = age / b.life;
+          if (t >= 1) continue;
+          const k = Math.min(1, age / 0.12);
+          ctx.save();
+          ctx.globalAlpha = 1 - t * t;
+          ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(k, k);
+          drawSprite(b.e, b.s);
+          ctx.restore();
+        }
+      },
+    };
+    return sys;
+  }
+
+  // Effects that play for a while, then fade away (the secret words use these).
+  function addTimed(systems, secs) {
+    const added = systems.map((sys) => ({ sys, k: 0, dir: 1, ambient: false }));
+    layers.push(...added);
+    setTimeout(() => { for (const L of added) L.dir = -1; }, secs * 1000);
+  }
+
+  /* =========================================================
+     Sound effects, made in code so there's nothing to download
+     ========================================================= */
+  const sfx = (() => {
+    const PREF_KEY = 'cowntdown:sfx';
+    let on = (() => { try { return localStorage.getItem(PREF_KEY) !== 'off'; } catch { return true; } })();
+    let ac = null, out = null;
+    function ready() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ac = new AC();
+        out = ac.createGain();
+        out.gain.value = 0.5;
+        out.connect(ac.destination);
+      }
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    }
+    // Browsers only allow sound after a tap or key press, so get ready on each one until it's allowed.
+    const gesture = () => { if (on && (!ac || ac.state !== 'running')) ready(); };
+    for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, gesture, true);
+    const inGesture = () => !navigator.userActivation || navigator.userActivation.isActive;
+
+    function tone(freq, { at = 0, dur = 0.15, type = 'sine', vol = 0.2, to = 0 } = {}) {
+      if (!ac || (ac.state !== 'running' && !inGesture())) return; // no sound yet: skip it instead of saving it up
+      const t0 = ac.currentTime + 0.01 + at;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(out);
+      o.start(t0); o.stop(t0 + dur + 0.05);
+    }
+    const notes = (list, step, opts) => list.forEach((f, i) => tone(f, { ...opts, at: (opts.at || 0) + i * step }));
+    const SOUNDS = {
+      pop: () => tone(rand(420, 620), { dur: 0.13, to: rand(1100, 1500), vol: 0.16 }),
+      combo: () => notes([523, 659, 784, 1047, 1319], 0.06, { type: 'triangle', dur: 0.25, vol: 0.12 }),
+      tick: (n) => tone(n <= 3 ? 988 : 784, { type: 'triangle', dur: 0.25, vol: 0.2 }),
+      cheer: () => notes([784, 988, 1175, 1568], 0.08, { type: 'triangle', dur: 0.4, vol: 0.12 }),
+      fanfare: () => {
+        notes([523, 659, 784], 0.13, { type: 'square', dur: 0.17, vol: 0.06 });
+        tone(1047, { at: 0.39, type: 'square', dur: 0.8, vol: 0.07 });
+        tone(523, { at: 0.39, type: 'triangle', dur: 0.9, vol: 0.12 });
+      },
+      catch: () => tone(660, { type: 'triangle', dur: 0.1, to: 1320, vol: 0.12 }),
+      star: () => notes([1047, 1319, 1568, 2093], 0.05, { type: 'triangle', dur: 0.2, vol: 0.1 }),
+      oops: () => tone(330, { type: 'sawtooth', dur: 0.3, to: 110, vol: 0.07 }),
+      boom: () => { tone(180, { type: 'sawtooth', dur: 0.45, to: 40, vol: 0.14 }); tone(90, { type: 'square', dur: 0.5, to: 30, vol: 0.08 }); },
+      over: () => notes([659, 587, 523, 392], 0.16, { type: 'triangle', dur: 0.3, vol: 0.12 }),
+      magic: () => notes([880, 1109, 1319, 1760, 2217, 2637], 0.05, { type: 'sine', dur: 0.35, vol: 0.1 }),
+      nope: () => notes([311, 233], 0.12, { type: 'square', dur: 0.14, vol: 0.05 }),
+    };
+    return {
+      play(name, ...args) {
+        if (!on || !SOUNDS[name]) return;
+        try { SOUNDS[name](...args); } catch { /* sound isn't important */ }
+      },
+      get on() { return on; },
+      set(v) {
+        on = v;
+        try { localStorage.setItem(PREF_KEY, v ? 'on' : 'off'); } catch { /* ignore */ }
+        if (v) ready();
+      },
+    };
+  })();
 
   /* =========================================================
      Clock styles (tap the clock or press C to switch)
@@ -1721,6 +1989,8 @@
     customBox: $('#customBox'), fontChips: $('#fontChips'), bgSwatches: $('#bgSwatches'), fxChips: $('#fxChips'),
     songChips: $('#songChips'), songCount: $('#songCount'), songsAll: $('#songsAll'), songsNone: $('#songsNone'),
     favicon: $('#favicon'), themeColor: $('#themeColor'), toast: $('#toast'), clockChips: $('#clockChips'),
+    gameBtn: $('#gameBtn'), big: $('#bigcount'), sfxChips: $('#sfxChips'),
+    fSecret: $('#fSecret'), secretTry: $('#secretTry'), secretMsg: $('#secretMsg'), secretChips: $('#secretChips'), secretCount: $('#secretCount'),
   };
   // Browser toolbar color for each theme (Safari tints its bars with this).
   const TINTS = {
@@ -1883,6 +2153,211 @@
     };
   })();
 
+  /* ---------- Catch game: catch the treats while you wait (press G) ---------- */
+  const game = (() => {
+    const BEST_KEY = 'cowntdown:best';
+    const box = $('#game'), cv = $('#gameCanvas'), g = cv.getContext('2d');
+    const scoreEl = $('#gameScore'), livesEl = $('#gameLives'), clockEl = $('#gameClock'), closeBtn = $('#gameClose');
+    const card = $('#gameCard'), cardEmoji = $('#gameEmoji'), cardTitle = $('#gameTitle'), cardText = $('#gameText');
+    const bestEl = $('#gameBest'), startBtn = $('#gameStart');
+    const LIVES = 3;
+    let w = 0, h = 0, size = 40, running = false, raf = 0, last = 0, opener = null, ink = '#fff', font = 'sans-serif';
+    let px = 0, tx = 0, keyDir = 0, items = [], bits = [], score = 0, lives = LIVES, wait = 0, time = 0, shake = 0;
+    let best = (() => { try { return Math.max(0, parseInt(localStorage.getItem(BEST_KEY), 10) || 0); } catch { return 0; } })();
+    const treats = () => TREATS[currentTheme] || TREATS.default;
+    const clampX = (x) => Math.min(w - size, Math.max(size, x));
+    const basketY = () => h - Math.max(70, size * 1.9);
+
+    function fit() {
+      w = box.clientWidth; h = box.clientHeight;
+      cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+      g.setTransform(DPR, 0, 0, DPR, 0, 0);
+      size = 2 * Math.round(Math.min(48, Math.max(34, w / 16)) / 2);
+      px = tx = clampX(px || w / 2);
+    }
+    function draw1(e, s, x, y, rot = 0, alpha = 1) {
+      const d = s * 1.4;
+      g.save();
+      g.globalAlpha = alpha;
+      g.translate(x, y); g.rotate(rot);
+      g.drawImage(sprite(e, s), -d / 2, -d / 2, d, d);
+      g.restore();
+    }
+    function hud() {
+      scoreEl.textContent = `⭐ ${score}`;
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(LIVES - Math.max(0, lives));
+    }
+    // Little things that fly up: "+1", emoji sparkles and party bits.
+    // With spread, it's a burst of party bits that fall back down.
+    function fly(text, x, y, { n = 1, emoji = false, spread = 0 } = {}) {
+      for (let i = 0; i < n; i++) {
+        const a = rand(0, 6.283), v = rand(spread * 0.3, spread);
+        bits.push({ text: text || pick(['🎉', '⭐', '🎊', ...treats()]), emoji, party: spread > 0, x, y,
+                    vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, age: 0, life: spread ? rand(0.9, 1.5) : 0.9 });
+      }
+    }
+
+    function showStart() {
+      const t = treats();
+      cardEmoji.textContent = '🧺';
+      cardTitle.textContent = 'Catch the treats!';
+      cardText.textContent = `Move the basket with your finger, the mouse or the ← → keys. Catch ${t.slice(0, 3).join(' ')} and 🌟 (worth 5), but not 💣! Missing a treat costs a ❤️.`;
+      bestEl.textContent = best ? `🏆 Best: ${best}` : '';
+      startBtn.textContent = 'Play';
+      card.hidden = false;
+      startBtn.focus();
+    }
+    function play() {
+      score = 0; lives = LIVES; time = 0; wait = 0.2; items = []; bits = []; shake = 0;
+      px = tx = w / 2;
+      running = true;
+      card.hidden = true;
+      hud();
+      box.focus();
+    }
+    function over() {
+      running = false;
+      const newBest = score > best;
+      if (newBest) {
+        best = score;
+        try { localStorage.setItem(BEST_KEY, String(best)); } catch { /* ignore */ }
+        fly('', w / 2, h * 0.3, { n: 26, emoji: true, spread: 420 });
+      }
+      cardEmoji.textContent = newBest ? '🏆' : score >= 15 ? '🤩' : '🙂';
+      cardTitle.textContent = newBest ? 'New best score!' : 'Game over';
+      cardText.textContent = `You got ${score} ${score === 1 ? 'point' : 'points'}.${newBest ? '' : ' Try again?'}`;
+      bestEl.textContent = best ? `🏆 Best: ${best}` : '';
+      startBtn.textContent = 'Play again';
+      card.hidden = false;
+      startBtn.focus();
+      sfx.play(newBest ? 'fanfare' : 'over');
+    }
+
+    function spawn() {
+      const r = Math.random(), bombs = time < 4 ? 0 : Math.min(0.3, 0.12 + time / 300);
+      const kind = r < bombs ? 'bomb' : r > 0.94 ? 'star' : 'treat';
+      const e = kind === 'bomb' ? '💣' : kind === 'star' ? '🌟' : pick(treats());
+      const speed = Math.min(560, 240 + time * 6) * rand(0.85, 1.2) * Math.max(0.8, Math.min(1.2, h / 800));
+      items.push({ kind, e, s: size, x: rand(size, w - size), y: -size, vy: speed, rot: rand(-0.3, 0.3), vr: rand(-1.5, 1.5) });
+    }
+    function step(dt) {
+      time += dt;
+      if (keyDir) tx = clampX(tx + keyDir * 900 * dt);
+      px += (tx - px) * Math.min(1, dt * 16);
+      if ((wait -= dt) <= 0) { spawn(); wait = Math.max(0.32, 0.9 - time * 0.011) * rand(0.7, 1.25); }
+      const by = basketY();
+      for (const it of items) {
+        it.y += it.vy * dt; it.rot += it.vr * dt;
+        if (it.y + it.s * 0.4 >= by - size * 0.5 && it.y - it.s * 0.4 <= by + size * 0.2 && Math.abs(it.x - px) < size * 0.95) {
+          it.done = true;
+          if (it.kind === 'bomb') {
+            lives--; shake = 0.4;
+            sfx.play('boom');
+            fly('💥', it.x, it.y, { emoji: true });
+          } else {
+            const pts = it.kind === 'star' ? 5 : 1;
+            score += pts;
+            sfx.play(it.kind === 'star' ? 'star' : 'catch');
+            fly(`+${pts}`, it.x, by - size);
+          }
+          hud();
+        } else if (it.y - it.s > h) {
+          it.done = true;
+          if (it.kind === 'treat') { lives--; sfx.play('oops'); fly('💔', it.x, h - 40, { emoji: true }); hud(); }
+        }
+      }
+      items = items.filter((it) => !it.done);
+      if (lives <= 0) over();
+    }
+    function draw(dt) {
+      g.clearRect(0, 0, w, h);
+      g.save();
+      if (shake > 0) { g.translate(rand(-20, 20) * shake, rand(-20, 20) * shake); shake = Math.max(0, shake - dt); }
+      for (const it of items) draw1(it.e, it.s, it.x, it.y, it.rot);
+      draw1('🧺', Math.round(size * 1.5), px, basketY(), 0, running ? 1 : 0.5);
+      g.font = `800 ${Math.round(size * 0.6)}px ${font}`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = ink;
+      for (const b of bits) {
+        b.age += dt;
+        if (b.party) b.vy += 500 * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        const a = Math.max(0, 1 - b.age / b.life);
+        if (b.emoji) draw1(b.text, b.party ? Math.round(size * 0.7) : size, b.x, b.y, 0, a);
+        else { g.globalAlpha = a; g.fillText(b.text, b.x, b.y); g.globalAlpha = 1; }
+      }
+      bits = bits.filter((b) => b.age < b.life);
+      g.restore();
+    }
+    function loop(now) {
+      if (box.hidden) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (running) step(dt);
+      else { // between games, whatever was falling just falls away
+        for (const it of items) { it.y += it.vy * dt; it.rot += it.vr * dt; }
+        items = items.filter((it) => it.y - it.s < h);
+      }
+      draw(dt);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function open() {
+      if (!box.hidden) return;
+      opener = document.activeElement;
+      box.hidden = false;
+      ink = getComputedStyle(box).color;
+      font = getComputedStyle(box).fontFamily;
+      fit();
+      items = []; bits = []; running = false; score = 0; lives = LIVES;
+      hud();
+      showStart();
+      last = performance.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+      window.addEventListener('resize', fit);
+    }
+    function close() {
+      if (box.hidden) return;
+      running = false; keyDir = 0;
+      cancelAnimationFrame(raf);
+      box.hidden = true;
+      window.removeEventListener('resize', fit);
+      if (opener && opener.isConnected) opener.focus();
+    }
+
+    box.tabIndex = -1;
+    startBtn.addEventListener('click', play);
+    closeBtn.addEventListener('click', close);
+    const follow = (e) => { if (running && !e.target.closest('button')) tx = clampX(e.clientX); };
+    box.addEventListener('pointerdown', follow);
+    box.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) follow(e); });
+    document.addEventListener('keydown', (e) => {
+      if (box.hidden) return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape') { e.preventDefault(); close(); return; }
+      if (k === 'arrowleft' || k === 'a') { keyDir = -1; e.preventDefault(); }
+      if (k === 'arrowright' || k === 'd') { keyDir = 1; e.preventDefault(); }
+      if (k === 'tab') { // keep the keyboard inside the game
+        const stops = [startBtn, closeBtn].filter((b) => !b.closest('[hidden]'));
+        const i = stops.indexOf(document.activeElement);
+        e.preventDefault();
+        stops[(i + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if ((k === 'arrowleft' || k === 'a') && keyDir < 0) keyDir = 0;
+      if ((k === 'arrowright' || k === 'd') && keyDir > 0) keyDir = 0;
+    });
+
+    return {
+      open, close,
+      get isOpen() { return !box.hidden; },
+      clock(text) { clockEl.textContent = text; },
+    };
+  })();
+
   function applyTheme() {
     const r = resolveTheme();
     const t = THEMES[r.key];
@@ -1997,12 +2472,186 @@
     toast(`${f.emoji} ${f.label} · tap again for the next one`);
   }
   let toastTimer = 0;
-  function toast(text) {
+  function toast(text, ms = 2000) {
     el.toast.textContent = text;
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2000);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), ms);
   }
+
+  /* ---------- Fun: tap the background to pop, cheers on the way, and a giant last 10 seconds ---------- */
+  function popAt(x, y, big = false) {
+    addBurst(Pop({ x, y, big, emojis: TREATS[currentTheme] || TREATS.default, colors: THEMES[currentTheme].colors }));
+    sfx.play(big ? 'combo' : 'pop');
+  }
+  let taps = [];
+  const NO_POP = 'button, a, input, select, textarea, label, dialog, [contenteditable], .clock, .music, .dock, .game, .badge, .done-emoji';
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || el.dlg.open || game.isOpen || e.target.closest(NO_POP)) return;
+    const now = performance.now();
+    taps = taps.filter((t) => now - t < 2500);
+    taps.push(now);
+    if (taps.length >= 8) { // lots of taps in a row: a combo!
+      taps = [];
+      popAt(e.clientX, e.clientY, true);
+      celebrate(false);
+      toast('🔥 Tap combo! Keep going!');
+    } else {
+      popAt(e.clientX, e.clientY);
+    }
+  });
+  el.doneEmoji.addEventListener('click', () => {
+    el.doneEmoji.animate([{ transform: 'scale(1.35) rotate(-10deg)' }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2, .9, .3, 1.3)' });
+    celebrate(false);
+    sfx.play('cheer');
+  });
+
+  // Little parties on the way: a week, a day, an hour, 10 minutes and 1 minute to go, and halfway.
+  const MILESTONES = [
+    [7 * 86400, '📅 One week to go!'],
+    [86400, '🌙 Only 1 day to go!'],
+    [3600, '⏰ Just 1 hour left!'],
+    [600, '🔟 10 minutes to go!'],
+    [60, '🚀 Final minute! Get ready!'],
+  ];
+  let lastTotal = null, lastProgress = null, lastBig = null;
+  function cheers(total, progress, source) {
+    const prev = lastTotal, prevP = lastProgress;
+    lastTotal = total; lastProgress = progress;
+    if (source !== 'tick' || prev === null || total >= prev) return;
+    let msg = null;
+    for (const [at, text] of MILESTONES) if (prev > at && total <= at) msg = text;
+    if (!msg && prevP < 0.5 && progress >= 0.5 && total > 60) msg = '🎉 Halfway there!';
+    if (!msg) return;
+    toast(msg, 4500);
+    celebrate(false);
+    sfx.play('cheer');
+  }
+  function bigCount(total, source) {
+    if (source !== 'tick' || total > 10 || total === lastBig) return;
+    lastBig = total;
+    el.big.textContent = total;
+    el.big.classList.remove('go');
+    void el.big.offsetWidth; // restart the zoom
+    el.big.classList.add('go');
+    sfx.play('tick', total);
+  }
+
+  /* ---------- Secret words: type one anywhere, or in the editor ---------- */
+  const RAINBOW = ['#ff4d4d', '#ff9f1c', '#ffe14d', '#4dd96b', '#4db8ff', '#8b5cff', '#ff5cd1'];
+  const fxFor = (secs, ...systems) => () => addTimed(systems.map((f) => f()), secs);
+  const SECRETS = {
+    party: { emoji: '🪩', label: 'Disco party', hint: 'time to dance',
+      run: () => { flash('disco', 9000); celebrate(true); fxFor(8, () => Drift({ emojis: ['🪩', '🎶', '🎵', '✨'], density: 0.9 }))(); } },
+    snow: { emoji: '☃️', label: 'Snowstorm', hint: 'cold, white and falls from the sky',
+      run: fxFor(8, Snow, Snow, () => Drift({ emojis: ['❄️', '☃️', '❄️'], density: 1.2 })) },
+    pizza: { emoji: '🍕', label: 'Pizza rain', hint: 'a cheesy food',
+      run: fxFor(7, () => Drift({ emojis: ['🍕'], density: 1.6, sizes: [30, 38, 46, 56] })) },
+    boo: { emoji: '👻', label: 'Ghost parade', hint: 'what a ghost says',
+      run: fxFor(7, () => Drift({ emojis: ['👻'], dir: -1, density: 1.5, spin: false, sizes: [30, 40, 52] }), Bats) },
+    love: { emoji: '💖', label: 'Love hearts', hint: 'a big warm feeling',
+      run: fxFor(7, () => Drift({ emojis: ['💖', '💕', '💗', '❤️', '💘'], dir: -1, density: 2, spin: false })) },
+    rainbow: { emoji: '🌈', label: 'Rainbow', hint: 'colors in the sky after rain',
+      run: fxFor(8, () => Confetti({ colors: RAINBOW, ambient: 2 }), () => Drift({ emojis: ['🌈', '🦄', '✨'], dir: -1, density: 0.8, spin: false })) },
+    kitty: { emoji: '🐱', label: 'Raining cats', hint: 'a baby cat',
+      run: fxFor(7, () => Drift({ emojis: ['🐱', '🐈', '😺', '🐾'], density: 1.4, sizes: [28, 36, 44] })) },
+    puppy: { emoji: '🐶', label: 'Raining dogs', hint: 'a baby dog',
+      run: fxFor(7, () => Drift({ emojis: ['🐶', '🐕', '🦴', '🐾'], density: 1.4, sizes: [28, 36, 44] })) },
+    rocket: { emoji: '🚀', label: 'Blast off', hint: 'it flies to space',
+      run: () => {
+        fxFor(8, () => Drift({ emojis: ['🚀', '🛸', '🌟', '🪐'], dir: -1, density: 1.4, spin: false, sizes: [28, 38, 50] }), () => Stars(1.2))();
+        addBurst(Fireworks({ colors: ['#ffd76a', '#ff7a59', '#ffffff', '#7dfcff'], rate: 3, life: 5 }));
+      } },
+    dino: { emoji: '🦖', label: 'Dino stomp', hint: 'short for dinosaur',
+      run: () => { flash('quake', 1700); fxFor(7, () => Drift({ emojis: ['🦖', '🦕', '🌋', '🦴'], density: 1.2, sizes: [32, 42, 54] }))(); } },
+  };
+  // Other words that work too
+  const SECRET_ALIASES = { disco: 'party', dance: 'party', pizzas: 'pizza', ghost: 'boo', heart: 'love', cat: 'kitty', dog: 'puppy', starship: 'rocket', dinosaur: 'dino' };
+  const SECRET_WORDS = [...Object.keys(SECRETS), ...Object.keys(SECRET_ALIASES)];
+  const SECRETS_KEY = 'cowntdown:secrets';
+  const SECRET_TIP = el.secretMsg.textContent;
+  const found = new Set((() => {
+    try { const a = JSON.parse(localStorage.getItem(SECRETS_KEY) || '[]'); return Array.isArray(a) ? a.filter((k) => Object.hasOwn(SECRETS, k)) : []; }
+    catch { return []; }
+  })());
+  const flashTimers = {};
+  function flash(cls, ms) {
+    document.body.classList.add(cls);
+    clearTimeout(flashTimers[cls]);
+    flashTimers[cls] = setTimeout(() => document.body.classList.remove(cls), ms);
+  }
+  const secretKey = (word) => (Object.hasOwn(SECRETS, word) ? word : Object.hasOwn(SECRET_ALIASES, word) ? SECRET_ALIASES[word] : null);
+  function runSecret(key) {
+    const s = SECRETS[key], all = Object.keys(SECRETS).length, isNew = !found.has(key);
+    if (isNew) {
+      found.add(key);
+      try { localStorage.setItem(SECRETS_KEY, JSON.stringify([...found])); } catch { /* ignore */ }
+    }
+    s.run();
+    sfx.play('magic');
+    if (isNew && found.size === all) {
+      toast(`🏅 You found all ${all} secret words! You're a secret master!`, 5000);
+      setTimeout(() => celebrate(true), 600);
+    } else {
+      toast(isNew ? `🤫 Secret found: ${s.emoji} ${s.label}! (${found.size} of ${all})` : `${s.emoji} ${s.label}!`, 3500);
+    }
+    syncSecrets();
+  }
+  // Typing anywhere: returns true if the letter was part of a secret word, so it isn't used as a shortcut too.
+  let typed = '', typedAt = 0;
+  function typeSecret(ch) {
+    const now = Date.now();
+    if (now - typedAt > 1500) typed = '';
+    typedAt = now;
+    typed = (typed + ch).slice(-12);
+    const word = SECRET_WORDS.find((w) => typed.endsWith(w));
+    if (word) { typed = ''; runSecret(secretKey(word)); return true; }
+    for (let n = 2; n <= typed.length; n++) if (SECRET_WORDS.some((w) => w.startsWith(typed.slice(-n)))) return true;
+    return false;
+  }
+  function syncSecrets() {
+    const all = Object.keys(SECRETS).length;
+    el.secretCount.textContent = `${found.size} of ${all} found`;
+    el.secretChips.innerHTML = Object.entries(SECRETS).map(([k, s]) => (found.has(k)
+      ? `<button type="button" class="chip" data-secret="${k}">${s.emoji} ${k}</button>`
+      : `<span class="chip locked">❔ ${s.hint} · ${k.length} letters</span>`)).join('');
+  }
+  // From the editor: close it (keeping the changes) so the secret can be seen.
+  function secretFromEditor(key) {
+    el.dlg.close('done');
+    setTimeout(() => runSecret(key), 150);
+  }
+  function trySecret() {
+    const word = el.fSecret.value.toLowerCase().replace(/[^a-z]/g, '');
+    if (!word) { el.fSecret.focus(); return; }
+    const key = secretKey(word);
+    if (key) { el.fSecret.value = ''; secretFromEditor(key); return; }
+    el.secretMsg.textContent = `“${word}” isn't a secret word. Try again!`;
+    el.fSecret.classList.remove('shake');
+    void el.fSecret.offsetWidth;
+    el.fSecret.classList.add('shake');
+    sfx.play('nope');
+  }
+  el.secretTry.addEventListener('click', trySecret);
+  el.fSecret.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); trySecret(); }
+  });
+  el.secretChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-secret]');
+    if (b) secretFromEditor(b.dataset.secret);
+  });
+  el.sfxChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sfx]');
+    if (!b) return;
+    sfx.set(b.dataset.sfx === 'on');
+    syncEditorExtras();
+    sfx.play('pop');
+  });
+  function openGame() {
+    game.open();
+    render('edit'); // fills in the countdown at the top of the game
+  }
+  el.gameBtn.addEventListener('click', openGame);
 
   // source: 'load' | 'tick' | 'edit'
   function render(source) {
@@ -2021,7 +2670,13 @@
       el.done.hidden = false;
       document.body.classList.remove('final');
       document.title = `🎉 ${theme.done} · ${state.name}`;
-      if (source === 'tick' && lastDone === false) celebrate(true);
+      el.big.classList.remove('go');
+      lastBig = null; lastTotal = null;
+      if (source === 'tick' && lastDone === false) {
+        game.close(); // so the party can be seen
+        celebrate(true);
+        sfx.play('fanfare');
+      }
       if (source === 'load') celebrate(false);
     } else {
       const total = Math.ceil(diff / 1000);
@@ -2036,7 +2691,12 @@
       const { face, fresh } = currentFace();
       face.update({ vals, total, fracs, progress, target: t, emoji: THEMES[currentTheme].emoji }, source === 'tick' && !fresh);
       document.body.classList.toggle('final', total <= 10);
-      document.title = `${d ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)} · ${state.name}`;
+      const short = `${d ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)}`;
+      document.title = `${short} · ${state.name}`;
+      if (game.isOpen) game.clock(`⏳ ${short} to ${state.name}`);
+      cheers(total, progress, source);
+      bigCount(total, source);
+      if (total > 10) { lastBig = null; el.big.classList.remove('go'); }
     }
     lastDone = done;
   }
@@ -2249,6 +2909,8 @@
       a.source === 'name' ? `Auto · ${t.emoji} ${t.label} (from the name)` :
       'Auto · ⏳ Classic (no holiday on this date)';
     el.clockChips.querySelectorAll('[data-clock]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.clock === state.clock)));
+    el.sfxChips.querySelectorAll('[data-sfx]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sfx === 'on') === sfx.on)));
+    syncSecrets();
     const target = targetDate(), h = target && holidayOn(target);
     el.chips.querySelectorAll('.chip[data-i]').forEach((c) => {
       const ch = HOLIDAYS[+c.dataset.i];
@@ -2268,6 +2930,8 @@
     if (el.dlg.open) return;
     snapshot = { state: JSON.parse(JSON.stringify(state)), photo: customPhoto };
     el.dlg.returnValue = '';
+    el.fSecret.value = '';
+    el.secretMsg.textContent = SECRET_TIP;
     fillEditor();
     el.dlg.showModal();
     focus.focus();
@@ -2319,13 +2983,15 @@
     commit();
   });
   el.clock.addEventListener('click', cycleClock);
+  // Shortcuts: E edits, C changes the clock style, G opens the game. Letters can also spell secret words.
   document.addEventListener('keydown', (e) => {
-    const key = e.key.toLowerCase();
-    if ((key !== 'e' && key !== 'c') || e.metaKey || e.ctrlKey || e.altKey || el.dlg.open) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || el.dlg.open || game.isOpen) return;
     if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    e.preventDefault();
-    if (key === 'e') openEditor();
-    else if (!el.clock.hidden) cycleClock();
+    const key = e.key.toLowerCase();
+    if (!/^[a-z]$/.test(key) || typeSecret(key)) return;
+    if (key === 'e') { e.preventDefault(); openEditor(); }
+    else if (key === 'c') { e.preventDefault(); if (!el.clock.hidden) cycleClock(); }
+    else if (key === 'g') { e.preventDefault(); openGame(); }
   });
 
   /* =========================================================
@@ -2336,6 +3002,14 @@
   syncText();
   applyTheme();
   render('load');
+
+  // A one-time tip so the fun stuff gets found.
+  try {
+    if (!localStorage.getItem('cowntdown:tip')) {
+      localStorage.setItem('cowntdown:tip', '1');
+      setTimeout(() => { if (!el.dlg.open && !game.isOpen) toast('👆 Tip: tap anywhere on the background for a surprise!', 4500); }, 2500);
+    }
+  } catch { /* ignore */ }
 
   const loop = () => { render('tick'); setTimeout(loop, 1000 - (Date.now() % 1000) + 15); };
   setTimeout(loop, 1000 - (Date.now() % 1000) + 15);
