@@ -1,6 +1,6 @@
 // Lets the home-screen app open without internet.
 // Always tries the network first so updates show up, and falls back to the saved copy offline.
-const CACHE = 'time-until-v1';
+const CACHE = 'time-until-v2';
 const APP_FILES = [
   './',
   'index.html',
@@ -27,7 +27,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Leave music alone: Safari streams audio in pieces and that breaks if it goes through a cache.
-  if (req.headers.has('range') || req.destination === 'audio' || req.url.endsWith('.mp3')) return;
+  if (req.headers.has('range') || req.destination === 'audio' || /\.(mp3|m4a)$/i.test(new URL(req.url).pathname)) return;
 
   e.respondWith(
     fetch(req)
