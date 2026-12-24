@@ -192,10 +192,12 @@
   .when { margin: 0 0 clamp(24px, 5vh, 44px); color: var(--muted); font-size: clamp(1rem, 2.3vw, 1.2rem); }
 
   .clock {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(8px, 2vw, 18px);
     width: min(840px, 100%);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
   }
+  .face { width: 100%; margin: 0 auto; }
+  .face.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); }
   .unit {
     position: relative; overflow: hidden;
     padding: clamp(16px, 3.2vw, 30px) 4px clamp(12px, 2.2vw, 20px);
@@ -227,10 +229,142 @@
     font-size: clamp(.66rem, 1.6vw, .88rem); font-weight: 600;
     letter-spacing: .18em; text-transform: uppercase; color: var(--lbl);
   }
-  .num.tick { animation: tick .45s cubic-bezier(.2, .9, .3, 1.25); }
+  .num.tick, .ring-num.tick, .words-line b.tick { animation: tick .45s cubic-bezier(.2, .9, .3, 1.25); }
   @keyframes tick { from { transform: translateY(-12%) scale(1.04); opacity: .35; } to { transform: none; opacity: 1; } }
   body.final .unit.sec { animation: pulse 1s ease-in-out infinite; border-color: var(--accent); }
   @keyframes pulse { 50% { transform: scale(1.07); box-shadow: 0 0 0 3px var(--accent), 0 12px 40px rgba(0, 0, 0, .22); } }
+  /* The last 10 seconds: the seconds beat in every clock style */
+  body.final .face:not(.cards) .sec { animation: beat 1s ease-in-out infinite; }
+  @keyframes beat { 50% { transform: scale(1.1); } }
+
+  /* ---------- Clock style: dial (rings of numbers that turn) ---------- */
+  .face.dial { position: relative; width: min(100%, 720px); }
+  /* A frosted half circle behind the dial, lined up with the drawing (viewBox -510 -510 1020 570, radius 495) */
+  .face.dial::before {
+    content: ""; position: absolute; left: 1.47%; width: 97.06%; top: 2.63%; height: 86.84%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: rgba(0, 0, 0, .3);
+    backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  }
+  [data-tone="light"] .face.dial::before { background: rgba(255, 255, 255, .5); }
+  .dial svg { position: relative; display: block; width: 100%; height: auto; font-variant-numeric: tabular-nums; }
+  .dial text { fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+  .dial .rim { fill: none; stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 2; }
+  .dial .band { fill: none; stroke: color-mix(in srgb, var(--text) 7%, transparent); }
+  .dial .fill { fill: none; stroke: var(--c, var(--accent)); opacity: .3; transition: stroke-dasharray .9s cubic-bezier(.3, .9, .3, 1); }
+  .dial .fill.progress { opacity: .6; }
+  .dial .tick { stroke: var(--text); stroke-width: 2; opacity: .3; }
+  .dial .tick.major { opacity: .6; }
+  .dial .lab { font-size: 27px; font-weight: 600; opacity: .7; }
+  .dial .lab:not(.e2) { display: none; }
+  .dial .pointer { stroke: var(--text); stroke-width: 3; stroke-dasharray: 8 8; opacity: .75; }
+  .dial .box rect { fill: color-mix(in srgb, var(--c) 42%, #15151d); stroke: var(--c); stroke-width: 3; }
+  [data-tone="light"] .dial .box rect { fill: color-mix(in srgb, var(--c) 25%, #fff); }
+  .dial .box { transform-box: fill-box; transform-origin: center; }
+  .dial .box text { font-size: 38px; font-weight: 800; }
+  .dial .emo { font-size: 50px; }
+  .dial .pct { font-size: 54px; font-weight: 800; }
+  .dial .unit-name { font-size: 20px; font-weight: 700; letter-spacing: 2px; opacity: .72; }
+  @media (max-width: 560px) {
+    .dial .lab { font-size: 34px; }
+    .dial .lab.e5 { display: inline; }
+    .dial .lab:not(.e5) { display: none; }
+    .dial .box text { font-size: 46px; }
+    .dial .pct { font-size: 62px; }
+    .dial .unit-name { font-size: 27px; letter-spacing: 0; }
+  }
+
+  /* ---------- Clock style: flip ---------- */
+  .face.flip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 18px); width: min(100%, 760px); }
+  .flip-unit { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .flip-card {
+    position: relative; width: 100%; height: 1.5em; perspective: 5em;
+    font-size: clamp(2.5rem, 10.5vw, 6.4rem); font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+    border-radius: .18em; box-shadow: 0 14px 34px rgba(0, 0, 0, .4);
+  }
+  .flip-card.long { font-size: clamp(1.8rem, 7.5vw, 4.8rem); height: 2.1em; perspective: 7em; }
+  .flip-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; color: #f6f6fa; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flip-half.top { top: 0; border-radius: .18em .18em 0 0; background: linear-gradient(180deg, #34343f, #26262f); transform-origin: 50% 100%; }
+  .flip-half.bottom { bottom: 0; border-radius: 0 0 .18em .18em; background: linear-gradient(180deg, #202028, #191920); transform-origin: 50% 0; }
+  .flip-half span { position: absolute; left: 0; right: 0; height: 200%; display: flex; align-items: center; justify-content: center; }
+  .flip-half.top span { top: 0; }
+  .flip-half.bottom span { bottom: 0; }
+  .flip-half.leaf { visibility: hidden; z-index: 2; }
+  .flip-card::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(0, 0, 0, .6); }
+
+  /* ---------- Clock style: rings ---------- */
+  .face.rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 3vw, 30px); width: min(100%, 760px); }
+  .ring-unit { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .ring-dial { position: relative; width: 100%; aspect-ratio: 1; }
+  .ring-dial svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+  .ring-dial .disc { fill: var(--card-bg); }
+  .ring-dial .track { fill: none; stroke: color-mix(in srgb, var(--text) 20%, transparent); stroke-width: 8; }
+  .ring-dial .arc {
+    fill: none; stroke: var(--c); stroke-width: 8; stroke-linecap: round;
+    filter: drop-shadow(0 0 5px var(--c));
+    transition: stroke-dashoffset .9s cubic-bezier(.3, .9, .3, 1);
+  }
+  .ring-num {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: clamp(1.5rem, 6.8vw, 3.8rem); font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+    color: var(--num-color); text-shadow: var(--num-glow);
+  }
+  .ring-num.long { font-size: clamp(1.1rem, 4.8vw, 2.7rem); }
+
+  /* ---------- Clock style: digital ---------- */
+  .face.digital { display: flex; justify-content: center; }
+  .led {
+    --led: var(--u3); --dh: clamp(42px, 11.5vw, 112px);
+    display: inline-flex; align-items: flex-start; gap: clamp(5px, 1.3vw, 14px);
+    padding: clamp(14px, 3vw, 28px) clamp(14px, 3.5vw, 34px) clamp(10px, 2vw, 18px);
+    border-radius: clamp(14px, 2.5vw, 24px);
+    background: linear-gradient(180deg, rgba(6, 6, 10, .86), rgba(20, 20, 28, .86));
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 2px 18px rgba(0, 0, 0, .75), 0 14px 40px rgba(0, 0, 0, .35);
+  }
+  .led.long { --dh: clamp(34px, 9vw, 96px); }
+  .led-group { display: flex; flex-direction: column; align-items: center; }
+  .led-digits { display: flex; gap: calc(var(--dh) * .06); }
+  .led-digit { height: var(--dh); width: calc(var(--dh) * .625); overflow: visible; filter: drop-shadow(0 0 calc(var(--dh) * .06) var(--led)); }
+  .led-digit polygon { fill: var(--led); opacity: .08; transition: opacity .12s; }
+  .led-digit polygon.on { opacity: 1; }
+  .led-colon { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--dh) * .24); height: var(--dh); }
+  .led-colon i { display: block; width: calc(var(--dh) * .1); height: calc(var(--dh) * .1); border-radius: 2px; background: var(--led); box-shadow: 0 0 8px var(--led); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .led-lbl { margin-top: .7em; font-size: clamp(.6rem, 1.4vw, .8rem); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--led); opacity: .8; }
+
+  /* ---------- Clock style: words and fun facts ---------- */
+  .face.words { display: grid; justify-items: center; gap: clamp(18px, 4vh, 30px); }
+  .words-line {
+    margin: 0; max-width: 900px;
+    font-family: var(--title-font); font-weight: var(--title-weight);
+    font-size: clamp(1.5rem, 4.6vw, 3rem); line-height: 1.3; text-shadow: var(--title-shadow);
+  }
+  .words-line b { display: inline-block; color: var(--c); font-family: var(--sans); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 2vw, 14px); width: min(100%, 820px); }
+  .fact {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 14px 8px 12px; border-radius: 18px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .fact-emoji { font-size: 1.7rem; line-height: 1.1; }
+  .fact-num { font-size: clamp(1rem, 2.3vw, 1.4rem); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--num-color); }
+  .fact-lbl { font-size: .8rem; font-weight: 600; color: var(--lbl); }
+  @media (max-width: 560px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* A short message, e.g. which clock style is on */
+  .toast {
+    position: fixed; z-index: 5; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 62px);
+    transform: translate(-50%, 10px); padding: 9px 16px; border-radius: 999px;
+    width: max-content; max-width: calc(100vw - 32px); text-align: center;
+    background: rgba(0, 0, 0, .65); color: #fff; font-size: .9rem; font-weight: 600;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   .done { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .done-emoji { font-size: clamp(4rem, 14vw, 8rem); line-height: 1; animation: bounce 1.8s ease-in-out infinite; }
@@ -341,6 +475,7 @@
   .chip[aria-pressed="true"] { border-color: #fff; background: rgba(255, 255, 255, .2); }
   .chip[aria-pressed="true"]::before { content: "✓ "; }
   .chip.make { border-style: dashed; }
+  .tip { font-size: .8rem; color: rgba(244, 244, 248, .55); }
 
   /* Custom theme picks */
   .custom {
@@ -391,7 +526,8 @@
     .lbl { letter-spacing: .1em; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .num.tick, body.final .unit.sec, .done-emoji, .done-msg, .music.playing .eq i { animation: none; }
+    .num.tick, body.final .unit.sec, .done-emoji, .done-msg, .music.playing .eq i,
+    .tick, body.final .face:not(.cards) .sec, .led-colon i { animation: none; }
   }
 </style>
 </head>
@@ -413,11 +549,14 @@
     </div>
     <p class="when" id="when"></p>
 
-    <section class="clock" id="clock" role="timer" aria-label="Time remaining">
-      <div class="unit"><span class="num" id="d">00</span><span class="lbl" id="dl">Days</span></div>
-      <div class="unit"><span class="num" id="h">00</span><span class="lbl" id="hl">Hours</span></div>
-      <div class="unit"><span class="num" id="m">00</span><span class="lbl" id="ml">Minutes</span></div>
-      <div class="unit sec"><span class="num" id="s">00</span><span class="lbl" id="sl">Seconds</span></div>
+    <!-- Tap the clock (or press C) to switch clock styles; the other styles are built by the script. -->
+    <section class="clock" id="clock" role="timer" aria-label="Time remaining" title="Tap to change the clock style">
+      <div class="face cards" data-face="cards">
+        <div class="unit"><span class="num">00</span><span class="lbl">Days</span></div>
+        <div class="unit"><span class="num">00</span><span class="lbl">Hours</span></div>
+        <div class="unit"><span class="num">00</span><span class="lbl">Minutes</span></div>
+        <div class="unit sec"><span class="num">00</span><span class="lbl">Seconds</span></div>
+      </div>
     </section>
 
     <section class="done" id="done" role="status" hidden>
@@ -431,6 +570,7 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
     Change event <kbd>E</kbd>
   </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <div class="music" id="music" hidden>
     <button class="music-btn" id="musicToggle" type="button" aria-label="Play music">
@@ -467,6 +607,12 @@
         <span>Theme</span>
         <select id="fTheme"></select>
       </label>
+
+      <div class="field">
+        <span>Clock style</span>
+        <div class="chips" id="clockChips"></div>
+        <small class="tip">Tip: tap the clock to switch styles.</small>
+      </div>
 
       <section class="custom" id="customBox" aria-label="Your custom theme" hidden>
         <div class="field">
@@ -613,11 +759,17 @@
   const SONG_DIRS = { newyear: 'Step 1/newyear', stpatrick: 'Step 1/stpatrick', classic: 'Step 2/classic', thanksgiving: 'Step 3/thanksgiving' };
   const song = (folder, file, title, artist = 'Kevin MacLeod') => ({ src: `${SONG_DIRS[folder] || folder}/${file}.m4a`, title, artist });
 
+  // Colors for days, hours, minutes and seconds in the dial, rings, digital and words clock styles.
+  const UNIT_COLORS = {
+    dark: ['#8fa3ff', '#4fd8c4', '#b78cff', '#ff9a62'],
+    light: ['#d9468f', '#2f8fd8', '#7b3fb0', '#e07a00'],
+  };
   const THEMES = {
     default: {
       label: 'Classic', emoji: '⏳', done: "It's time!",
       bg: 'radial-gradient(120% 90% at 50% -10%, #4a4fb0 0%, #1d1f4d 45%, #0a0a1a 100%)',
       colors: ['#9aa6ff', '#ffffff', '#ff9ad5', '#7dfcff', '#ffe38a'],
+      units: UNIT_COLORS.dark,
       fx: () => [Stars(0.8)],
       music: [
         song('classic', 'gymnopedie-no-1', 'Gymnopédie No. 1'),
@@ -628,6 +780,7 @@
       label: "New Year's", emoji: '🎆', done: 'Happy New Year!',
       bg: 'radial-gradient(120% 90% at 50% -10%, #2b3a8c 0%, #0f1438 50%, #04050f 100%)',
       colors: ['#ffd76a', '#fff3c4', '#ffffff', '#f5c542', '#ff9de2', '#9fe7ff'],
+      units: ['#9fe7ff', '#ff9de2', '#fff3c4', '#f5c542'],
       fx: (t) => [Stars(), Fireworks({ colors: t.colors, rate: 0.75 })],
       music: [
         song('newyear', 'auld-lang-syne', 'Auld Lang Syne', USMB),
@@ -639,6 +792,7 @@
       label: "Valentine's Day", emoji: '💘', done: "Happy Valentine's Day!",
       bg: 'linear-gradient(160deg, #ffb3c6 0%, #ff5d8f 45%, #a3124a 100%)',
       colors: ['#ffffff', '#ffd1dc', '#ff4d6d', '#c9184a', '#ff8fab'],
+      units: ['#ffd1dc', '#ff8fab', '#ffffff', '#ff4d6d'],
       fx: () => [Drift({ emojis: ['❤️', '💕', '💖', '💗', '💘'], dir: -1, spin: false })],
       music: [
         song('valentine', 'there-is-romance', 'There Is Romance'),
@@ -649,6 +803,7 @@
       label: "St. Patrick's Day", emoji: '☘️', done: "Happy St. Patrick's Day!",
       bg: 'linear-gradient(160deg, #3fd68a 0%, #149455 45%, #083d24 100%)',
       colors: ['#ffd447', '#ffffff', '#7dff9e', '#1fa463', '#ffe98a'],
+      units: ['#ffe98a', '#ffffff', '#ffd447', '#7dff9e'],
       fx: () => [Drift({ emojis: ['☘️', '🍀'], dir: 1 })],
       music: [
         song('stpatrick', 'galway', 'Galway'),
@@ -660,6 +815,7 @@
       label: 'Easter', emoji: '🐣', done: 'Happy Easter!', light: true,
       bg: 'linear-gradient(160deg, #ffe0ef 0%, #e2efff 50%, #fff5c7 100%)',
       colors: ['#ff8cc6', '#7cc7ff', '#ffd84d', '#7fe08a', '#c79bff'],
+      units: UNIT_COLORS.light,
       fx: () => [Drift({ emojis: ['🌷', '🌼', '🥚', '🐣', '🐰'], dir: -1, density: 0.8, spin: false })],
       music: [
         song('easter', 'morning', 'Morning'),
@@ -670,6 +826,7 @@
       label: 'Canada Day', emoji: '🍁', done: 'Happy Canada Day!',
       bg: 'linear-gradient(160deg, #ff5252 0%, #d80621 50%, #7d0011 100%)',
       colors: ['#ffffff', '#ffe0e0', '#ffb3b3', '#ffffff'],
+      units: ['#ffe08a', '#ffffff', '#ffd0d0', '#ffffff'],
       fx: (t) => [Drift({ emojis: ['🍁'], dir: 1 }), Fireworks({ colors: t.colors, rate: 0.35 })],
       music: [
         song('canada', 'maple-leaf-rag', 'Maple Leaf Rag'),
@@ -680,6 +837,7 @@
       label: '4th of July', emoji: '🎇', done: 'Happy 4th of July!',
       bg: 'radial-gradient(120% 90% at 50% -10%, #2350c4 0%, #0e2768 50%, #050c24 100%)',
       colors: ['#ff4d5e', '#ffffff', '#5b8cff', '#a9c5ff'],
+      units: ['#a9c5ff', '#ffffff', '#5b8cff', '#ff4d5e'],
       fx: (t) => [Stars(), Fireworks({ colors: t.colors, rate: 0.8 })],
       music: [
         song('july4', 'stars-and-stripes-forever', 'The Stars and Stripes Forever', USMB),
@@ -691,6 +849,7 @@
       bg: 'radial-gradient(circle at 82% 15%, #fff6d8 0 3.2%, rgba(255, 240, 200, .28) 3.6%, rgba(255, 240, 200, 0) 11%),' +
           'radial-gradient(130% 80% at 50% 115%, #ff7a1a 0%, #8a2d5c 28%, #2b0d3d 58%, #0b0410 100%)',
       colors: ['#ff8a1f', '#ffb347', '#9b5de5', '#7cff6b', '#ffffff'],
+      units: ['#b48cff', '#7cff6b', '#ffd27a', '#ff8a1f'],
       fx: () => [Stars(0.4), Bats(), Drift({ emojis: ['👻', '🎃'], dir: -1, density: 0.3, spin: false })],
       music: [
         song('halloween', 'danse-macabre', 'Danse Macabre'),
@@ -702,6 +861,7 @@
       label: 'Thanksgiving', emoji: '🦃', done: 'Happy Thanksgiving!',
       bg: 'linear-gradient(160deg, #f8c77e 0%, #d8742a 45%, #5e2a10 100%)',
       colors: ['#fff2d1', '#ffb347', '#d8742a', '#8c3b12', '#ffd88a'],
+      units: ['#ffd88a', '#fff2d1', '#ffb347', '#ff8a3d'],
       fx: () => [Drift({ emojis: ['🍂', '🍁', '🍃'], dir: 1 })],
       music: [
         song('thanksgiving', 'autumn-day', 'Autumn Day'),
@@ -712,6 +872,7 @@
       label: 'Christmas', emoji: '🎄', done: 'Merry Christmas!',
       bg: CHRISTMAS_BG,
       colors: ['#ffffff', '#ffd447', '#3ddc84', '#ffe3e3', '#c0c0c0'],
+      units: ['#ffd447', '#3ddc84', '#ffffff', '#8fd8ff'],
       fx: () => [Snow(), Stars(0.5), Drift({ emojis: ['❄️'], dir: 1, density: 0.25 })],
       music: [
         { src: 'assets/music/tunetank-christmas-jazz-christmas-holiday-347485.mp3', title: 'Christmas Jazz', artist: 'Tunetank' },
@@ -724,6 +885,7 @@
       label: 'Birthday', emoji: '🎂', done: 'Happy Birthday!',
       bg: 'linear-gradient(140deg, #6a5cff 0%, #c25cff 40%, #ff5ca8 72%, #ffb35c 100%)',
       colors: ['#ffd35c', '#5cf0ff', '#ff5ca8', '#7dff8a', '#ffffff', '#6a5cff'],
+      units: ['#5cf0ff', '#7dff8a', '#ffd35c', '#ff5ca8'],
       fx: (t) => [Confetti({ colors: t.colors, ambient: 1 }), Drift({ emojis: ['🎈'], dir: -1, density: 0.5, spin: false })],
       music: [
         song('birthday', 'monkeys-spinning-monkeys', 'Monkeys Spinning Monkeys'),
@@ -1150,6 +1312,328 @@
   }
 
   /* =========================================================
+     Clock styles (tap the clock or press C to switch)
+     Each style gets a box to draw in and returns update(info, animate), called every second with
+     info = { vals: [days, hours, minutes, seconds], total (seconds left), fracs (0..1 for each ring),
+              progress (0..1 of the wait done), target (Date), emoji (theme emoji) }.
+     ========================================================= */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgNode(tag, attrs, parent) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.append(n);
+    return n;
+  }
+  const UNIT_NAMES = [['Day', 'Days'], ['Hour', 'Hours'], ['Minute', 'Minutes'], ['Second', 'Seconds']];
+  const UNIT_SHORT = ['Days', 'Hrs', 'Min', 'Sec'];
+  const numText = (v, i) => (i === 0 && v > 99 ? String(v) : pad(v));
+  const nf = new Intl.NumberFormat();
+  // Ease with a little overshoot, like a dial clicking into place.
+  const springy = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;
+
+  // Cards: the first look, one glass card per unit.
+  function CardsFace(root) {
+    const units = [...root.querySelectorAll('.unit')].map((u) => ({ num: u.querySelector('.num'), lbl: u.querySelector('.lbl') }));
+    return {
+      update({ vals }, animate) {
+        vals.forEach((v, i) => {
+          const u = units[i], text = numText(v, i);
+          if (u.num.textContent !== text) {
+            u.num.textContent = text;
+            u.num.classList.toggle('long', text.length > 3);
+            if (animate) bump(u.num);
+          }
+          u.lbl.textContent = UNIT_NAMES[i][v === 1 ? 0 : 1];
+        });
+      },
+    };
+  }
+
+  // Dial: half circles of numbers (days outside, seconds inside) that turn under a pointer at the top.
+  function DialFace(root) {
+    const BAND = 70, PR = 167; // ring thickness; radius of the progress ring
+    const half = (r) => (Math.PI * r).toFixed(1);
+    const svg = svgNode('svg', { viewBox: '-510 -510 1020 570', 'aria-hidden': 'true' }, root);
+    svgNode('rect', { x: -520, y: -520, width: 1040, height: 521 }, svgNode('clipPath', { id: 'dialTop' }, svgNode('defs', {}, svg)));
+    const top = svgNode('g', { 'clip-path': 'url(#dialTop)' }, svg); // only the top half shows
+    svgNode('circle', { class: 'rim', r: 494 }, top);
+
+    const rings = [[455, 32], [378, 24], [301, 60], [224, 60]].map(([r, n], i) => {
+      const g = svgNode('g', { style: `--c: var(--u${i})` }, top);
+      svgNode('circle', { class: 'band', r, 'stroke-width': BAND }, g);
+      const fill = svgNode('circle', { class: 'fill', r, 'stroke-width': BAND, transform: 'rotate(180)' }, g);
+      fill.style.strokeDasharray = `0 ${2 * half(r)}`;
+      const ring = { i, r, n, step: 360 / n, fill, spin: svgNode('g', {}, g), labels: [], built: null, cur: null, from: 0, to: 0, t0: 0 };
+      ring.edge = (Math.acos(24 / (r - 4)) * 180) / Math.PI;
+      ring.gap = 0; // set from the width of the box at the top // past this angle from the top, a number would be cut off at the bottom
+      if (i > 0) build(ring, [...Array(n).keys()]); // days are built as they're needed, since they don't wrap around
+      return ring;
+    });
+    svgNode('circle', { class: 'band', r: PR, 'stroke-width': 22 }, top);
+    const progress = svgNode('circle', { class: 'fill progress', r: PR, 'stroke-width': 22, transform: 'rotate(180)' }, top);
+    progress.style.strokeDasharray = `0 ${2 * half(PR)}`;
+    svgNode('line', { class: 'pointer', x1: 0, y1: -492, x2: 0, y2: -184 }, svg);
+    const boxes = rings.map((ring) => {
+      const g = svgNode('g', { class: 'box' + (ring.i === 3 ? ' sec' : ''), style: `--c: var(--u${ring.i})` }, svg);
+      return { rect: svgNode('rect', { y: -ring.r - 29, height: 58, rx: 14 }, g), text: svgNode('text', { y: -ring.r }, g), value: null };
+    });
+    const emoji = svgNode('text', { class: 'emo', y: -100 }, svg);
+    const pct = svgNode('text', { class: 'pct', y: -38 }, svg);
+    rings.forEach((ring, i) => {
+      for (const x of [-ring.r, ring.r]) svgNode('text', { class: 'unit-name', x, y: 34 }, svg).textContent = UNIT_SHORT[i].toUpperCase();
+    });
+    svgNode('text', { class: 'unit-name', x: 0, y: 34 }, svg).textContent = 'DONE';
+
+    // Numbers and tick marks around a ring. Value v sits v steps clockwise from the top.
+    function build(ring, values) {
+      ring.spin.textContent = '';
+      ring.labels = [];
+      const edge = ring.r + BAND / 2;
+      for (const v of values) {
+        const a = v * ring.step, rad = (a * Math.PI) / 180;
+        const major = ring.n !== 60 || v % 5 === 0;
+        svgNode('line', { class: 'tick' + (major ? ' major' : ''), x1: 0, y1: -edge + 3, x2: 0, y2: -edge + (major ? 15 : 10), transform: `rotate(${a})` }, ring.spin);
+        if (ring.n === 60 && v % 2 && v % 5) continue; // minutes and seconds: every 2nd number (every 5th on phones)
+        const cls = ring.n === 60 ? (v % 2 ? '' : ' e2') + (v % 5 ? '' : ' e5') : ' e2 e5';
+        const at = svgNode('g', { transform: `translate(${(Math.sin(rad) * (ring.r - 4)).toFixed(1)} ${(-Math.cos(rad) * (ring.r - 4)).toFixed(1)})` }, ring.spin);
+        const t = svgNode('text', { class: 'lab' + cls }, at);
+        t.textContent = numText(v, ring.i);
+        ring.labels.push({ t, a, on: true });
+      }
+    }
+    // Turn a ring so `count` is at the top; the numbers turn back so they stay upright.
+    function place(ring, count) {
+      const a = (-count * ring.step) % 360;
+      ring.spin.setAttribute('transform', `rotate(${a.toFixed(3)})`);
+      const upright = `rotate(${(-a).toFixed(3)})`;
+      for (const L of ring.labels) {
+        L.t.setAttribute('transform', upright);
+        let at = (L.a + a) % 360;
+        if (at > 180) at -= 360; else if (at < -180) at += 360;
+        const on = Math.abs(at) < ring.edge && Math.abs(at) > ring.gap; // not cut off at the bottom or crowding the box at the top
+        if (on !== L.on) { L.on = on; L.t.style.visibility = on ? '' : 'hidden'; }
+      }
+    }
+    let raf = 0;
+    function animate(now) {
+      raf = 0;
+      let busy = false;
+      for (const ring of rings) {
+        if (!ring.t0) continue;
+        const k = Math.min(1, Math.max(0, (now - ring.t0) / 700));
+        ring.cur = k === 1 ? ring.to : ring.from + (ring.to - ring.from) * springy(k);
+        place(ring, ring.cur);
+        if (k === 1) ring.t0 = 0; else busy = true;
+      }
+      if (busy) raf = requestAnimationFrame(animate);
+    }
+    function turn(ring, count, smooth) {
+      if (ring.cur !== null && count === ring.to) return;
+      if (!smooth || ring.cur === null || MOTION < 1 || Math.abs(count - ring.to) > 1) {
+        ring.cur = ring.to = count; ring.t0 = 0; // a big jump (new date, tab was hidden): snap there
+        place(ring, count);
+        return;
+      }
+      ring.from = ring.cur; ring.to = count; ring.t0 = performance.now();
+      if (!raf) raf = requestAnimationFrame(animate);
+    }
+
+    return {
+      update({ vals, total, fracs, progress: done, emoji: e }, smooth) {
+        const d = vals[0], days = rings[0];
+        if (days.built !== d) {
+          const near = [];
+          for (let v = Math.max(0, d - 10); v <= d + 10; v++) near.push(v);
+          build(days, near);
+          days.built = d;
+          if (days.cur !== null) place(days, days.cur);
+        }
+        // Counting whole hours/minutes/seconds left keeps each ring turning the same way when it wraps around.
+        const counts = [d, Math.floor(total / 3600), Math.floor(total / 60), total];
+        rings.forEach((ring, i) => {
+          turn(ring, counts[i], smooth);
+          ring.fill.style.strokeDasharray = `${(fracs[i] * Math.PI * ring.r).toFixed(1)} ${2 * half(ring.r)}`;
+          const b = boxes[i], text = numText(vals[i], i);
+          if (b.value !== text) {
+            b.value = text;
+            b.text.textContent = text;
+            const w = 34 + text.length * 30;
+            b.rect.setAttribute('x', -w / 2);
+            b.rect.setAttribute('width', w);
+            ring.gap = (Math.asin(Math.min(1, (w / 2 + 6 + 10 * text.length) / (ring.r - 4))) * 180) / Math.PI;
+            place(ring, ring.cur);
+          }
+        });
+        progress.style.strokeDasharray = `${(done * Math.PI * PR).toFixed(1)} ${2 * half(PR)}`;
+        pct.textContent = `${(Math.floor(done * 1000) / 10).toFixed(1)}%`;
+        if (emoji.textContent !== e) emoji.textContent = e;
+      },
+    };
+  }
+
+  // Flip: split-flap cards; the top half falls down to show the new number.
+  function FlipFace(root) {
+    const cards = UNIT_NAMES.map((names, i) => {
+      const card = make('div', { className: 'flip-card' });
+      const half = (cls) => { const s = make('span'); card.append(make('div', { className: 'flip-half ' + cls }, [s])); return s; };
+      const c = { card, top: half('top'), bottom: half('bottom'), leafTop: half('top leaf'), leafBottom: half('bottom leaf'), lbl: make('span', { className: 'lbl' }), value: null, anims: [] };
+      root.append(make('div', { className: 'flip-unit' + (i === 3 ? ' sec' : '') }, [card, c.lbl]));
+      return c;
+    });
+    function flip(c, text, smooth) {
+      if (c.value === text) return;
+      const old = c.value;
+      for (const a of c.anims) a.cancel();
+      c.anims = [];
+      c.value = text;
+      c.card.classList.toggle('long', text.length > 2);
+      const lt = c.leafTop.parentNode, lb = c.leafBottom.parentNode;
+      if (!smooth || old === null || MOTION < 1 || !lt.animate) {
+        c.top.textContent = c.bottom.textContent = text;
+        lt.style.visibility = lb.style.visibility = 'hidden';
+        return;
+      }
+      c.top.textContent = text; // shows once the falling leaf has gone past
+      c.bottom.textContent = old;
+      c.leafTop.textContent = old;
+      c.leafBottom.textContent = text;
+      lt.style.visibility = lb.style.visibility = 'visible';
+      const a1 = lt.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 260, easing: 'ease-in', fill: 'both' });
+      const a2 = lb.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 260, delay: 260, easing: 'ease-out', fill: 'both' });
+      c.anims = [a1, a2];
+      a2.onfinish = () => {
+        c.bottom.textContent = text;
+        lt.style.visibility = lb.style.visibility = 'hidden';
+        a1.cancel(); a2.cancel();
+        c.anims = [];
+      };
+    }
+    return {
+      update({ vals }, smooth) {
+        vals.forEach((v, i) => {
+          flip(cards[i], numText(v, i), smooth);
+          cards[i].lbl.textContent = UNIT_NAMES[i][v === 1 ? 0 : 1];
+        });
+      },
+    };
+  }
+
+  // Rings: a glowing ring around each number that empties as the time runs down.
+  function RingsFace(root) {
+    const C = 2 * Math.PI * 44;
+    const items = UNIT_NAMES.map((names, i) => {
+      const dial = make('div', { className: 'ring-dial' });
+      dial.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="disc" cx="50" cy="50" r="39"/>` +
+        `<circle class="track" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44" stroke-dasharray="${C.toFixed(2)}" style="stroke-dashoffset: ${C.toFixed(2)}"/></svg>`;
+      const num = make('span', { className: 'ring-num' }), lbl = make('span', { className: 'lbl' });
+      dial.append(num);
+      const unit = make('div', { className: 'ring-unit' + (i === 3 ? ' sec' : '') }, [dial, lbl]);
+      unit.style.setProperty('--c', `var(--u${i})`);
+      root.append(unit);
+      return { arc: dial.querySelector('.arc'), num, lbl };
+    });
+    return {
+      update({ vals, fracs }, smooth) {
+        vals.forEach((v, i) => {
+          const it = items[i], text = numText(v, i);
+          if (it.num.textContent !== text) {
+            it.num.textContent = text;
+            it.num.classList.toggle('long', text.length > 2);
+            if (smooth) bump(it.num);
+          }
+          it.lbl.textContent = UNIT_NAMES[i][v === 1 ? 0 : 1];
+          it.arc.style.strokeDashoffset = (C * (1 - fracs[i])).toFixed(2);
+        });
+      },
+    };
+  }
+
+  // Digital: a glowing seven-segment display like an alarm clock.
+  function DigitalFace(root) {
+    // Segment centers in a 64 x 110 digit; 1 = flat (across), 0 = standing up.
+    const SEGS = { a: [32, 7, 1], b: [55, 31, 0], c: [55, 79, 0], d: [32, 103, 1], e: [9, 79, 0], f: [9, 31, 0], g: [32, 55, 1] };
+    const LIT = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+    const L = 20, T = 4.6;
+    const shape = ([x, y, flat]) => (flat
+      ? [[x - L, y], [x - L + T, y - T], [x + L - T, y - T], [x + L, y], [x + L - T, y + T], [x - L + T, y + T]]
+      : [[x, y - L], [x + T, y - L + T], [x + T, y + L - T], [x, y + L], [x - T, y + L - T], [x - T, y - L + T]]
+    ).map((p) => p.join(',')).join(' ');
+    const panel = make('div', { className: 'led' });
+    root.append(panel);
+    const groups = UNIT_SHORT.map((name, i) => {
+      if (i) panel.append(make('span', { className: 'led-colon' }, [make('i'), make('i')]));
+      const digits = make('div', { className: 'led-digits' });
+      panel.append(make('div', { className: 'led-group' + (i === 3 ? ' sec' : '') }, [digits, make('span', { className: 'led-lbl', textContent: name })]));
+      return { digits, cells: [], value: null };
+    });
+    function cell() {
+      const svg = svgNode('svg', { class: 'led-digit', viewBox: '-2 -1 70 112', 'aria-hidden': 'true' });
+      const g = svgNode('g', { transform: 'translate(6 0) skewX(-6)' }, svg);
+      const segs = {};
+      for (const [k, def] of Object.entries(SEGS)) segs[k] = svgNode('polygon', { points: shape(def) }, g);
+      return { svg, segs, ch: null };
+    }
+    return {
+      update({ vals }) {
+        vals.forEach((v, i) => {
+          const g = groups[i], text = numText(v, i);
+          if (g.value === text) return;
+          g.value = text;
+          while (g.cells.length < text.length) { const c = cell(); g.cells.push(c); g.digits.append(c.svg); }
+          while (g.cells.length > text.length) g.cells.pop().svg.remove();
+          [...text].forEach((ch, j) => {
+            const c = g.cells[j];
+            if (c.ch === ch) return;
+            c.ch = ch;
+            for (const k in c.segs) c.segs[k].classList.toggle('on', LIT[+ch].includes(k));
+          });
+        });
+        panel.classList.toggle('long', groups[0].cells.length > 2);
+      },
+    };
+  }
+
+  // Words: the time left as a sentence, plus fun facts (sleeps, heartbeats, songs).
+  function WordsFace(root) {
+    const line = make('p', { className: 'words-line' });
+    const facts = make('div', { className: 'facts' });
+    root.append(line, facts);
+    const cells = ['😴', '❤️', '🎵', '⏱️'].map((e) => {
+      const num = make('span', { className: 'fact-num' }), lbl = make('span', { className: 'fact-lbl' });
+      facts.append(make('div', { className: 'fact' }, [make('span', { className: 'fact-emoji', textContent: e }), num, lbl]));
+      return { num, lbl };
+    });
+    const set = (c, num, lbl) => { c.num.textContent = num; c.lbl.textContent = lbl; };
+    return {
+      update({ vals, total, target }, smooth) {
+        const parts = [];
+        vals.forEach((v, i) => {
+          if (!v && i < 3) return;
+          const cls = i === 3 ? `sec${smooth ? ' tick' : ''}` : '';
+          parts.push(`<b class="${cls}" style="--c: var(--u${i})">${nf.format(v)}</b> ${UNIT_NAMES[i][v === 1 ? 0 : 1].toLowerCase()}`);
+        });
+        line.innerHTML = `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]} to go!`;
+        const now = new Date();
+        const sleeps = Math.round((new Date(target.getFullYear(), target.getMonth(), target.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+        if (sleeps > 0) set(cells[0], nf.format(sleeps), sleeps === 1 ? 'more sleep' : 'more sleeps');
+        else set(cells[0], 'Today!', 'no more sleeps');
+        set(cells[1], nf.format(Math.round((total * 4) / 3)), 'heartbeats (about)');
+        set(cells[2], nf.format(Math.floor(total / 210)), 'songs you could play');
+        set(cells[3], nf.format(total), total === 1 ? 'second' : 'seconds');
+      },
+    };
+  }
+
+  const FACES = {
+    cards: { label: 'Cards', emoji: '🔲', make: CardsFace },
+    dial: { label: 'Dial', emoji: '🌈', make: DialFace },
+    flip: { label: 'Flip', emoji: '📟', make: FlipFace },
+    rings: { label: 'Rings', emoji: '⭕', make: RingsFace },
+    digital: { label: 'Digital', emoji: '🔢', make: DigitalFace },
+    words: { label: 'Words & fun facts', emoji: '💬', make: WordsFace },
+  };
+
+  /* =========================================================
      State
      ========================================================= */
   function toLocal(d) {
@@ -1164,7 +1648,7 @@
       const d = nextOccurrence(h, now);
       if (!best || d < best.d) best = { h, d };
     }
-    return { name: best.h.name, target: toLocal(best.d), theme: 'auto', custom: cleanCustom() };
+    return { name: best.h.name, target: toLocal(best.d), theme: 'auto', clock: 'cards', since: Date.now(), custom: cleanCustom() };
   }
   // The custom theme's picks, with anything unknown swapped for a default.
   function cleanCustom(c) {
@@ -1187,6 +1671,9 @@
           name: typeof s.name === 'string' && s.name.trim() ? s.name.slice(0, 60) : 'My Event',
           target: s.target,
           theme: s.theme === 'auto' || Object.hasOwn(THEMES, s.theme) ? s.theme : 'auto',
+          clock: Object.hasOwn(FACES, s.clock) ? s.clock : 'cards',
+          // When the countdown was set, for the "how much of the wait is done" part of some clock styles
+          since: Number.isFinite(s.since) ? Math.min(s.since, Date.now()) : Date.now(),
           custom: cleanCustom(s.custom),
         };
       }
@@ -1233,15 +1720,13 @@
     fName: $('#fName'), fDate: $('#fDate'), fTime: $('#fTime'), fTheme: $('#fTheme'), chips: $('#chips'), hint: $('#hint'),
     customBox: $('#customBox'), fontChips: $('#fontChips'), bgSwatches: $('#bgSwatches'), fxChips: $('#fxChips'),
     songChips: $('#songChips'), songCount: $('#songCount'), songsAll: $('#songsAll'), songsNone: $('#songsNone'),
-    favicon: $('#favicon'), themeColor: $('#themeColor'),
+    favicon: $('#favicon'), themeColor: $('#themeColor'), toast: $('#toast'), clockChips: $('#clockChips'),
   };
   // Browser toolbar color for each theme (Safari tints its bars with this).
   const TINTS = {
     default: '#1d1f4d', newyear: '#0f1438', valentine: '#ff5d8f', stpatrick: '#149455', easter: '#e2efff',
     canada: '#d80621', july4: '#0e2768', halloween: '#2b0d3d', thanksgiving: '#d8742a', christmas: '#a3000f', birthday: '#c25cff',
   };
-  const units = ['d', 'h', 'm', 's'].map((k) => ({ num: $('#' + k), lbl: $('#' + k + 'l') }));
-  const UNIT_NAMES = [['Day', 'Days'], ['Hour', 'Hours'], ['Minute', 'Minutes'], ['Second', 'Seconds']];
   const whenFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' });
   const bgLayers = [$('#bgA'), $('#bgB')];
   let bgIdx = 0, bgTimer = 0, currentTheme = null, lastDone = null;
@@ -1419,6 +1904,8 @@
       root.style.setProperty('--custom-font', font.css);
       root.style.setProperty('--custom-weight', font.weight);
     }
+    const unitColors = r.key === 'custom' ? UNIT_COLORS[t.light ? 'light' : 'dark'] : t.units || UNIT_COLORS.dark;
+    unitColors.forEach((c, i) => root.style.setProperty(`--u${i}`, c));
     if (r.key !== currentTheme) {
       currentTheme = r.key;
       root.dataset.theme = r.key;
@@ -1478,6 +1965,45 @@
     if (big && !t.light) addBurst(Fireworks({ colors: t.colors, rate: 3.5, life: 7 }));
   }
 
+  // The clock style that's picked; each one is built the first time it's shown.
+  const faces = {};
+  let faceOn = null;
+  function currentFace() {
+    const k = Object.hasOwn(FACES, state.clock) ? state.clock : 'cards';
+    if (!faces[k]) {
+      let root = el.clock.querySelector(`[data-face="${k}"]`);
+      if (!root) {
+        root = make('div', { className: 'face ' + k });
+        root.dataset.face = k;
+        el.clock.append(root);
+      }
+      faces[k] = { root, ...FACES[k].make(root) };
+    }
+    const fresh = faceOn !== k;
+    if (fresh) {
+      faceOn = k;
+      el.clock.querySelectorAll('.face').forEach((n) => { n.hidden = n.dataset.face !== k; });
+      void el.clock.offsetWidth; // so rings can sweep in from empty
+    }
+    return { face: faces[k], fresh };
+  }
+  function cycleClock() {
+    const keys = Object.keys(FACES);
+    state.clock = keys[(keys.indexOf(state.clock) + 1) % keys.length];
+    save();
+    render('edit');
+    if (el.dlg.open) syncEditorExtras();
+    const f = FACES[state.clock];
+    toast(`${f.emoji} ${f.label} · tap again for the next one`);
+  }
+  let toastTimer = 0;
+  function toast(text) {
+    el.toast.textContent = text;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2000);
+  }
+
   // source: 'load' | 'tick' | 'edit'
   function render(source) {
     const t = targetDate();
@@ -1500,20 +2026,16 @@
     } else {
       const total = Math.ceil(diff / 1000);
       const vals = [Math.floor(total / 86400), Math.floor((total % 86400) / 3600), Math.floor((total % 3600) / 60), total % 60];
-      vals.forEach((v, i) => {
-        const text = i === 0 && v > 99 ? String(v) : pad(v);
-        const u = units[i];
-        if (u.num.textContent !== text) {
-          u.num.textContent = text;
-          u.num.classList.toggle('long', text.length > 3);
-          if (source === 'tick') bump(u.num);
-        }
-        u.lbl.textContent = UNIT_NAMES[i][v === 1 ? 0 : 1];
-      });
+      const [d, h, m, s] = vals;
+      const span = t - Math.min(state.since, Date.now());
+      const progress = span > 0 ? Math.min(1, Math.max(0, 1 - diff / span)) : 1;
+      // How full each ring is: the whole wait left, then the part of the day, hour and minute left.
+      const fracs = [1 - progress, (h * 3600 + m * 60 + s) / 86400, (m * 60 + s) / 3600, s / 60];
       el.clock.hidden = false;
       el.done.hidden = true;
+      const { face, fresh } = currentFace();
+      face.update({ vals, total, fracs, progress, target: t, emoji: THEMES[currentTheme].emoji }, source === 'tick' && !fresh);
       document.body.classList.toggle('final', total <= 10);
-      const [d, h, m, s] = vals;
       document.title = `${d ? d + 'd ' : ''}${pad(h)}:${pad(m)}:${pad(s)} · ${state.name}`;
     }
     lastDone = done;
@@ -1570,6 +2092,11 @@
 
   el.fTheme.innerHTML = '<option value="auto">Auto</option>' +
     Object.entries(THEMES).map(([k, t]) => `<option value="${k}">${t.emoji} ${t.label}</option>`).join('');
+  el.clockChips.innerHTML = Object.entries(FACES).map(([k, f]) => `<button type="button" class="chip" data-clock="${k}">${f.emoji} ${f.label}</button>`).join('');
+  el.clockChips.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-clock]');
+    if (b) { state.clock = b.dataset.clock; commit(); }
+  });
   el.chips.innerHTML = HOLIDAYS.map((h, i) => (h.chip ? `<button type="button" class="chip" data-i="${i}">${h.chip}</button>` : '')).join('') +
     '<button type="button" class="chip make" data-custom="1">✨ Make your own</button>';
 
@@ -1721,6 +2248,7 @@
       a.source === 'date' ? `Auto · ${t.emoji} ${t.label} (from the date)` :
       a.source === 'name' ? `Auto · ${t.emoji} ${t.label} (from the name)` :
       'Auto · ⏳ Classic (no holiday on this date)';
+    el.clockChips.querySelectorAll('[data-clock]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.clock === state.clock)));
     const target = targetDate(), h = target && holidayOn(target);
     el.chips.querySelectorAll('.chip[data-i]').forEach((c) => {
       const ch = HOLIDAYS[+c.dataset.i];
@@ -1749,6 +2277,7 @@
   const onWhen = () => {
     if (!el.fDate.value) return;
     state.target = `${el.fDate.value}T${el.fTime.value || '00:00'}`;
+    state.since = Date.now();
     commit();
   };
   el.fDate.addEventListener('input', onWhen);
@@ -1767,7 +2296,7 @@
       return;
     }
     const h = HOLIDAYS[+c.dataset.i];
-    state = { ...state, name: h.name, target: toLocal(nextOccurrence(h)), theme: 'auto' };
+    state = { ...state, name: h.name, target: toLocal(nextOccurrence(h)), theme: 'auto', since: Date.now() };
     fillEditor();
     commit();
   });
@@ -1786,13 +2315,17 @@
     const t = targetDate();
     if (!t) return;
     state.target = toLocal(sameTimeNextYear(t));
+    state.since = Date.now();
     commit();
   });
+  el.clock.addEventListener('click', cycleClock);
   document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'e' || e.metaKey || e.ctrlKey || e.altKey || el.dlg.open) return;
+    const key = e.key.toLowerCase();
+    if ((key !== 'e' && key !== 'c') || e.metaKey || e.ctrlKey || e.altKey || el.dlg.open) return;
     if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     e.preventDefault();
-    openEditor();
+    if (key === 'e') openEditor();
+    else if (!el.clock.hidden) cycleClock();
   });
 
   /* =========================================================

@@ -19,6 +19,7 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
   | Thanksgiving (CA & US) | 🦃 Falling autumn leaves |
   | Dec 24 / Dec 25 | 🎄 Christmas: snow, ornaments and Christmas music |
 
+- **6 clock styles:** 🔲 Cards, 🌈 Dial (rings of numbers that turn, with how much of the wait is done in the middle), 📟 Flip, ⭕ Rings, 🔢 Digital, and 💬 Words & fun facts (sleeps left, heartbeats, songs you could play).
 - **Music for every theme:** each holiday has its own songs, from spooky Halloween music to Irish fiddles on St. Patrick's Day.
 - **Make your own theme:** pick **✨ Custom** and choose a font, a background (a preset, any color, one of 17 photos or your own photo), effects like snow or confetti, and as many songs as you want from the whole song list.
 - **Name-based themes:** if the date isn't a holiday, the name can still pick a theme, so "Sam's birthday" gets confetti and balloons.
@@ -28,7 +29,8 @@ A countdown to any event, right in your browser. Name it, pick a date and time, 
 ## Using it
 
 - Click the title to rename the event.
-- Click **Change event** (or press **E**) to set the date and time, pick a theme, or use a quick pick.
+- Click **Change event** (or press **E**) to set the date and time, pick a theme or clock style, or use a quick pick.
+- Tap the clock (or press **C**) to switch to the next clock style.
 - For your own look, choose **✨ Make your own** in the quick picks (or **✨ Custom** under Theme). Everything changes live; press **Done** to keep it or **Cancel** to undo.
 - Use the music player in the top-right corner to pause or skip songs. Each theme has its own songs, and pausing stays paused until you press play again.
 
